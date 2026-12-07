@@ -1,0 +1,3594 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="pastel-rose">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e11d74" />
+  <title>Order Online — Al-HAJJ_kasir.pro</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Nunito & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- QRCode Generator Library untuk QRIS Dinamis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-app: #f6f5fc;
+      --bg-app-gradient: radial-gradient(circle at 8% 4%, rgba(251, 207, 232, 0.48), transparent 40%),
+                         radial-gradient(circle at 92% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
+                         #f6f5fc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f3f1fa;
+      --bg-input: #ffffff;
+      --text-primary: #18181b;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #e11d74;
+      --accent-secondary: #7c3aed;
+      --accent-soft: rgba(225, 29, 116, 0.12);
+      --border-subtle: rgba(24, 24, 27, 0.08);
+      --border-strong: rgba(225, 29, 116, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      background-image: var(--bg-app-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      padding-bottom: 84px;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-mono-code { font-family: var(--font-mono); }
+    .app-card {
+      background-color: var(--bg-surface);
+      border-radius: 1.2rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.11), 0 2px 6px rgba(24, 24, 27, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .app-elevated {
+      background-color: var(--bg-elevated);
+      border-radius: 0.95rem;
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .app-input {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border-radius: 0.85rem;
+      border: 1px solid var(--border-subtle);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .app-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #ffffff;
+      border-radius: 0.85rem;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:active { transform: scale(0.98); opacity: 0.92; }
+    .text-accent { color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .product-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; transition: transform 0.16s ease; }
+    .product-photo-clickable:active .product-photo { transform: scale(0.96); }
+    .step-dot-active { background: linear-gradient(135deg, var(--accent), var(--accent-secondary)); color: #fff; }
+    @keyframes popSlideDown {
+      0% { opacity: 0; transform: translate(-50%, -16px) scale(0.96); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .floating-top-pill {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      animation: popSlideDown 0.22s ease-out;
+    }
+    /* Custom scrollbar ringan untuk panel kanan sticky */
+    .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.25); border-radius: 999px; }
+    #dynamicQrisQrBox img, #dynamicQrisQrBox canvas {
+      margin: 0 auto;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER TOKO -->
+  <header class="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="storeLogoWrap" class="w-10 h-10 rounded-2xl btn-accent flex items-center justify-center font-black text-lg shrink-0 overflow-hidden">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="storeNameHeading" class="text-sm sm:text-base font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
+          <p id="storeSubHeading" class="text-[11px] font-semibold text-[var(--text-secondary)] truncate">Katalog Order Online & Pembayaran QRIS Dinamis</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="storeOpenStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700">Buka</span>
+        <span id="cloudConnBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700">Menghubungkan...</span>
+        <button id="adminLockBtn" type="button" onclick="window.openAdminGate(event)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer relative z-50" title="Pengaturan Admin Kasir (Terkunci PIN)">🔒</button>
+      </div>
+    </div>
+
+    <!-- NAVIGASI TAB MOBILE (TAMPIL DI LAYAR KECIL AGAR MUDAH PINDAH TAB KIRI/KANAN) -->
+    <div class="max-w-7xl mx-auto mt-2 grid grid-cols-2 gap-2 lg:hidden">
+      <button type="button" id="mobileTabBtnLeft" onclick="switchMobileSplitTab('products')"
+        class="py-2 px-3 rounded-xl btn-accent text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>🛍️</span><span>1. Tab Produk</span>
+      </button>
+      <button type="button" id="mobileTabBtnRight" onclick="switchMobileSplitTab('payment')"
+        class="py-2 px-3 rounded-xl app-elevated text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>💳</span><span>2. Pembayaran & Poin</span>
+        <span id="mobileTabCartBadge" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-mono-code">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MESSAGE BOX / TOAST NON-BLOCKING -->
+  <div id="toastBanner" style="position: fixed; top: 14px; right: 12px; z-index: 9999; max-width: min(360px, calc(100vw - 24px));" class="hidden app-card p-3 border-2 border-[var(--border-strong)] shadow-xl">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div id="toastTitle" class="text-[11px] font-black text-emerald-600">✅ Informasi</div>
+        <div id="toastMessage" class="text-xs font-bold mt-0.5 leading-snug break-words">Pesan sistem</div>
+      </div>
+      <button type="button" onclick="hideToast()" class="text-xs font-extrabold text-[var(--text-muted)] px-1 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- FLOATING BANNER NAMA PRODUK DI ATAS LAYAR SAAT KLIK GAMBAR -->
+  <div id="floatingProductBanner" class="hidden floating-top-pill btn-accent px-4 py-2.5 rounded-full shadow-2xl border border-white/30 flex items-center gap-2 text-xs sm:text-sm font-black">
+    <span>🛍️</span>
+    <span id="floatingProductText" class="truncate">Produk masuk keranjang</span>
+  </div>
+
+  <!-- MODAL NOTA PESANAN PELANGGAN -->
+  <div id="customerReceiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.62);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
+    <div class="app-card w-full max-w-md p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+        <div>
+          <h2 class="text-sm font-black">🧾 Nota Pesanan Pelanggan</h2>
+          <p id="receiptModalMeta" class="text-[11px] text-[var(--text-secondary)] font-mono-code">-</p>
+        </div>
+        <button type="button" onclick="closeCustomerReceiptModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div id="receiptPaperContent" class="app-elevated p-3.5 space-y-2.5 rounded-2xl border border-[var(--border-strong)]"></div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="downloadCustomerReceiptTxt()" class="py-2.5 px-3 rounded-xl app-elevated font-extrabold border border-[var(--border-subtle)] cursor-pointer flex items-center justify-center gap-1.5">
+          <span>💾</span><span>Simpan Nota (.TXT)</span>
+        </button>
+        <button type="button" onclick="printCustomerReceipt()" class="py-2.5 px-3 rounded-xl btn-accent font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🖨️</span><span>Cetak / Simpan PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIN ADMIN KASIR -->
+  <div id="adminPinModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3">
+    <div class="app-card w-full max-w-xs p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black">🔐 Verifikasi Admin Kasir</h2>
+        <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
+      </div>
+      <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
+        Pengaturan Jam Buka/Tutup, Hapus Bekas Transaksi, Supabase, QRIS Dinamis, WhatsApp & GPS Toko hanya dapat diubah oleh Admin Kasir.
+      </p>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
+        <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Masukkan PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAdminPinModal()" class="px-3 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">Buka Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIGURASI ADMIN (SUPA, JAM BUKA/TUTUP, HAPUS TRANSAKSI, GPS TOKO, WA, QRIS DINAMIS, POIN) -->
+  <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
+    <div class="app-card w-full max-w-lg p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+        <div>
+          <h2 class="text-sm font-black">⚙️ Pengaturan Toko & QRIS Dinamis (Admin)</h2>
+          <p class="text-[11px] text-emerald-700 font-bold m-0">☁️ Tersimpan ke Cloud — setting sekali berlaku untuk semua perangkat</p>
+        </div>
+        <button type="button" onclick="closeConfigDrawer()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- JAM BUKA & TUTUP TOKO -->
+        <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-accent">⏰ Jam Buka & Tutup Toko</div>
+            <span id="adminLiveHoursPreview" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700">-</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Jam Buka</label>
+              <input id="cfgOpenTime" type="time" onchange="updateAdminHoursPreview()" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Jam Tutup</label>
+              <input id="cfgCloseTime" type="time" onchange="updateAdminHoursPreview()" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Mode Status Toko</label>
+            <select id="cfgStoreOpenMode" onchange="updateAdminHoursPreview()" class="w-full app-input px-3 py-2 font-bold">
+              <option value="auto">Otomatis sesuai Jam Buka & Tutup</option>
+              <option value="open">Paksa Buka (Abaikan Jam Tutup)</option>
+              <option value="closed">Paksa Tutup Sementara</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Pesan Saat Toko Tutup</label>
+            <input id="cfgClosedMessage" type="text" placeholder="Maaf, toko sedang tutup. Silakan order kembali saat jam buka." class="w-full app-input px-3 py-2" />
+          </div>
+        </div>
+
+        <!-- HAPUS BEKAS TRANSAKSI -->
+        <div class="app-elevated p-3 space-y-2 border border-rose-500/30">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-rose-600">🗑️ Kelola & Hapus Bekas Transaksi</div>
+            <span id="adminTxCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-black bg-rose-500/15 text-rose-700">0 Transaksi</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="deleteFinishedTransactions('done')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-900 font-extrabold cursor-pointer">
+              🧹 Hapus Selesai & Ditolak
+            </button>
+            <button type="button" onclick="deleteFinishedTransactions('all')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold cursor-pointer">
+              🗑️ Hapus Semua Bekas Transaksi
+            </button>
+          </div>
+          <div id="adminTransactionsList" class="max-h-44 overflow-y-auto space-y-1.5 pt-1">
+            <div class="text-[11px] text-[var(--text-muted)]">Belum ada transaksi tersimpan.</div>
+          </div>
+        </div>
+
+        <div class="app-elevated p-3 space-y-2">
+          <div class="font-black text-accent">1. Koneksi Database Supabase</div>
+          <div>
+            <label class="block font-bold mb-1">Supabase Project URL *</label>
+            <input id="cfgSbUrl" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
+            <input id="cfgSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Store Key / ID Toko</label>
+              <input id="cfgStoreKey" type="text" value="alhajj-store-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
+              <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <div class="app-elevated p-3 space-y-2">
+          <div class="font-black text-accent">2. Lokasi GPS Toko & Kontak WhatsApp</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Nama Toko</label>
+              <input id="cfgStoreName" type="text" placeholder="Al-HAJJ_kasir.pro" class="w-full app-input px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">No. WhatsApp Toko (628...)</label>
+              <input id="cfgStoreWa" type="tel" placeholder="6281234567890" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Alamat Lengkap Toko</label>
+            <input id="cfgStoreAddr" type="text" placeholder="Jl. Raya Sembako No. 12, Banjarmasin" class="w-full app-input px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Catatan / Pengumuman Toko (Tampil di Pelanggan)</label>
+            <textarea id="cfgStoreNote" rows="2" placeholder="Contoh: Gratis ongkir minimal belanja Rp 100.000!" class="w-full app-input px-3 py-2"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Link Google Maps / Koordinat GPS Toko</label>
+            <div class="flex gap-1.5">
+              <input id="cfgStoreGps" type="text" placeholder="https://maps.google.com/?q=-3.3194,114.5908" class="flex-1 app-input px-3 py-2 font-mono-code" />
+              <button type="button" onclick="captureStoreGpsLocation()" class="px-3 py-2 rounded-xl btn-accent font-extrabold shrink-0 cursor-pointer">📍 GPS Saya</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENGATURAN QRIS DINAMIS -->
+        <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
+          <div class="font-black text-accent">3. Pengaturan Pembayaran QRIS Dinamis</div>
+          <div>
+            <label class="block font-bold mb-1">Nama Merchant QRIS</label>
+            <input id="cfgQrisName" type="text" placeholder="TOKO SEMBAKO AL-HAJJ" class="w-full app-input px-3 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Payload / Raw String QRIS Statis (EMVCo 000201...)</label>
+            <textarea id="cfgQrisPayload" rows="2" placeholder="00020101021126...53033605802ID59...6304XXXX" class="w-full app-input px-3 py-2 font-mono-code text-[11px]"></textarea>
+            <p class="text-[10px] text-[var(--text-secondary)] m-0 mt-1">
+              Otomatis diubah menjadi <b>QRIS Dinamis (010212 + Tag 54 Nominal Belanja + CRC16)</b> sesuai total keranjang pelanggan.
+            </p>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Atau Unggah Gambar Barcode QRIS Cadangan (Opsional)</label>
+            <input id="cfgQrisFile" type="file" accept="image/*" onchange="handleQrisUpload(event)" class="w-full text-[11px]" />
+          </div>
+          <div id="cfgQrisPreviewWrap" class="hidden pt-1">
+            <img id="cfgQrisPreviewImg" src="" alt="Preview QRIS" class="w-36 h-36 object-contain rounded-xl border border-[var(--border-subtle)] bg-white p-1" />
+          </div>
+        </div>
+
+        <div class="app-elevated p-3 space-y-2">
+          <div class="font-black text-accent">3b. Fitur Poin Pelanggan (ON / OFF)</div>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+            <div class="min-w-0">
+              <div class="font-extrabold">Status Sistem Poin</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">Jika OFF, semua info, cek poin, dan perolehan poin dimatikan</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="cfgPointsEnabledLabel" class="font-black text-emerald-700">ON</span>
+              <input id="cfgPointsEnabled" type="checkbox" checked class="w-4 h-4 accent-[var(--accent)] cursor-pointer" />
+            </div>
+          </label>
+        </div>
+
+        <div class="app-elevated p-3 space-y-2.5">
+          <div class="font-black text-accent">4. Logo Toko & Background Halaman</div>
+          <div>
+            <label class="block font-bold mb-1">Unggah Logo Toko</label>
+            <div class="flex items-center gap-2.5">
+              <div id="cfgLogoPreviewBox" class="w-12 h-12 rounded-2xl app-card flex items-center justify-center text-lg overflow-hidden shrink-0 border border-[var(--border-subtle)]">
+                🏪
+              </div>
+              <div class="flex-1 space-y-1">
+                <input id="cfgLogoFile" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-[11px]" />
+                <button type="button" onclick="resetAdminLogo()" class="text-[11px] font-extrabold text-rose-600 cursor-pointer">Reset Logo Default</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <label class="block font-bold">Pilih Background & Warna Tabel/Kolom Instan</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="applyPresetBackground('pastel-rose')"
+                class="p-2 rounded-xl border border-[var(--border-subtle)] bg-pink-50 text-left flex items-center gap-2 cursor-pointer">
+                <span class="w-5 h-5 rounded-lg shrink-0" style="background: linear-gradient(135deg, #fbcfe8, #bae6fd);"></span>
+                <span class="text-[11px] font-extrabold text-slate-800">Pastel Rose</span>
+              </button>
+              <button type="button" onclick="applyPresetBackground('mint-fresh')"
+                class="p-2 rounded-xl border border-[var(--border-subtle)] bg-emerald-50 text-left flex items-center gap-2 cursor-pointer">
+                <span class="w-5 h-5 rounded-lg shrink-0" style="background: linear-gradient(135deg, #a7f3d0, #bae6fd);"></span>
+                <span class="text-[11px] font-extrabold text-slate-800">Mint Segar</span>
+              </button>
+              <button type="button" onclick="applyPresetBackground('warm-cream')"
+                class="p-2 rounded-xl border border-[var(--border-subtle)] bg-amber-50 text-left flex items-center gap-2 cursor-pointer">
+                <span class="w-5 h-5 rounded-lg shrink-0" style="background: linear-gradient(135deg, #fde68a, #fed7aa);"></span>
+                <span class="text-[11px] font-extrabold text-slate-800">Krim Hangat</span>
+              </button>
+              <button type="button" onclick="applyPresetBackground('sky-breeze')"
+                class="p-2 rounded-xl border border-[var(--border-subtle)] bg-sky-50 text-left flex items-center gap-2 cursor-pointer">
+                <span class="w-5 h-5 rounded-lg shrink-0" style="background: linear-gradient(135deg, #bae6fd, #ddd6fe);"></span>
+                <span class="text-[11px] font-extrabold text-slate-800">Biru Langit</span>
+              </button>
+              <button type="button" onclick="applyPresetBackground('lavender-mist')"
+                class="p-2 rounded-xl border border-[var(--border-subtle)] bg-purple-50 text-left flex items-center gap-2 cursor-pointer">
+                <span class="w-5 h-5 rounded-lg shrink-0" style="background: linear-gradient(135deg, #e9d5ff, #fbcfe8);"></span>
+                <span class="text-[11px] font-extrabold text-slate-800">Lavender</span>
+              </button>
+              <button type="button" onclick="applyPresetBackground('midnight-slate')"
+                class="p-2 rounded-xl border border-[var(--border-subtle)] bg-slate-900 text-left flex items-center gap-2 cursor-pointer">
+                <span class="w-5 h-5 rounded-lg shrink-0" style="background: linear-gradient(135deg, #1e293b, #4c1d95);"></span>
+                <span class="text-[11px] font-extrabold text-white">Gelap Elegan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <label class="block font-bold mb-1">Atau Unggah Gambar Background Sendiri</label>
+            <input id="cfgBgFile" type="file" accept="image/*" onchange="handleBgUpload(event)" class="w-full text-[11px]" />
+            <div id="cfgBgPreviewWrap" class="hidden pt-1.5 flex items-center gap-2">
+              <img id="cfgBgPreviewImg" src="" alt="Preview Background" class="w-20 h-12 object-cover rounded-lg border border-[var(--border-subtle)]" />
+              <button type="button" onclick="clearCustomBgImage()" class="text-[11px] font-extrabold text-rose-600 cursor-pointer">Hapus Gambar BG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeConfigDrawer()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
+        <button id="saveAdminConfigBtn" type="button" onclick="saveManualSupabaseConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan ke Cloud (Semua Perangkat)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT: 2 TAB BERSEBELAHAN (KIRI: PRODUK | KANAN: PEMBAYARAN, CEK POIN & INFO TOKO) -->
+  <main class="max-w-7xl mx-auto px-3.5 pt-4 space-y-3">
+
+    <!-- BANNER TOKO SEDANG TUTUP -->
+    <section id="storeClosedBanner" class="hidden app-card p-3.5 border-2 border-rose-500/45 bg-rose-500/10">
+      <div class="flex items-start gap-2.5">
+        <span class="text-xl leading-none mt-0.5">🔒</span>
+        <div class="min-w-0">
+          <div id="storeClosedTitle" class="text-xs sm:text-sm font-black text-rose-700">Toko Sedang Tutup • Produk Tersegel</div>
+          <p id="storeClosedDesc" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">
+            Maaf, toko sedang tutup. Silakan order kembali saat jam buka.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PEMBERITAHUAN PESANAN SELESAI & POIN BERTAMBAH -->
+    <section id="completedPointsNoticeBanner" class="hidden app-card p-3.5 border-2 border-emerald-500/45 bg-emerald-500/10">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span class="text-xl leading-none mt-0.5">🎉</span>
+          <div class="min-w-0">
+            <div id="completedNoticeTitle" class="text-xs sm:text-sm font-black text-emerald-800">Pesanan Selesai & Poin Bertambah!</div>
+            <p id="completedNoticeDesc" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">-</p>
+          </div>
+        </div>
+        <button type="button" onclick="dismissCompletedNotice()" class="text-xs font-extrabold text-[var(--text-secondary)] px-1.5 py-0.5 cursor-pointer">✕</button>
+      </div>
+    </section>
+
+    <!-- GRID 2 KOLOM BERSEBELAHAN: KIRI PRODUK (7/12) | KANAN MENU PEMBAYARAN & CEK POIN (5/12) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- =================================================================== -->
+      <!-- TAB KIRI: KATALOG PRODUK                                            -->
+      <!-- =================================================================== -->
+      <div id="leftTabProducts" class="lg:col-span-7 space-y-4">
+        <section class="app-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-black uppercase">Tab Kiri</span>
+                <h2 class="text-base font-black">🛍️ Katalog Barang Kebutuhan</h2>
+              </div>
+              <p id="catalogSubtitleText" class="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">Ketuk foto barang untuk tambah ke keranjang • Stok tersinkron kasir</p>
+            </div>
+            <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-3 py-1.5 rounded-xl app-elevated text-xs font-extrabold flex items-center gap-1 cursor-pointer">
+              <span>🔄</span><span>Segarkan</span>
+            </button>
+          </div>
+
+          <!-- Pencarian & Filter Kategori -->
+          <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="Cari beras, minyak goreng, gula, bumbu..." class="w-full app-input px-3.5 py-2.5 text-sm font-medium" />
+          <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+          <!-- Grid Produk -->
+          <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Memuat katalog produk dari Supabase...</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- TAB KANAN: MENU PEMBAYARAN QRIS DINAMIS, CEK POIN & INFO TOKO        -->
+      <!-- =================================================================== -->
+      <div id="rightTabPayment" class="hidden lg:block lg:col-span-5 space-y-3.5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-80px)] lg:overflow-y-auto thin-scroll pr-0.5">
+
+        <!-- SUB-TAB NAVIGASI CEPAT DI KOLOM KANAN -->
+        <div class="app-card p-2 grid grid-cols-3 gap-1.5 text-[11px] font-black">
+          <button type="button" id="rightSubBtnCheckout" onclick="switchRightPanelSubTab('checkout')"
+            class="py-2 px-2 rounded-xl btn-accent flex items-center justify-center gap-1 cursor-pointer">
+            <span>💳</span><span>Pembayaran</span>
+          </button>
+          <button type="button" id="rightSubBtnPoints" onclick="switchRightPanelSubTab('points')"
+            class="py-2 px-2 rounded-xl app-elevated flex items-center justify-center gap-1 cursor-pointer">
+            <span>⭐</span><span>Cek Poin & Info</span>
+          </button>
+          <button type="button" id="rightSubBtnOrders" onclick="switchRightPanelSubTab('orders')"
+            class="py-2 px-2 rounded-xl app-elevated flex items-center justify-center gap-1 cursor-pointer relative">
+            <span>📦</span><span>Pesanan</span>
+            <span id="rightOrdersCountPill" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[9px] font-mono-code">0</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: KERANJANG, PEMBAYARAN QRIS DINAMIS & CHECKOUT -->
+        <section id="checkoutSection" class="app-card p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-black uppercase">Tab Kanan</span>
+              <h2 class="text-sm sm:text-base font-black">🧺 Keranjang & Pembayaran</h2>
+            </div>
+            <button type="button" onclick="clearCart()" class="text-xs font-extrabold text-rose-600 px-2.5 py-1 rounded-xl app-elevated cursor-pointer">Kosongkan</button>
+          </div>
+
+          <div id="cartList" class="space-y-2 max-h-56 overflow-y-auto thin-scroll pr-0.5"></div>
+
+          <div class="app-elevated p-3 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-extrabold">Total Pembayaran</span>
+              <span id="cartTotalText" class="text-lg sm:text-xl font-black text-accent font-mono-code">Rp 0</span>
+            </div>
+            <div class="flex justify-between items-center text-[11px] font-bold text-emerald-700">
+              <span id="cartPointsRowLabel">⭐ Poin Belanja (Masuk saat Selesai)</span>
+              <span id="cartEstimatedPointsText" class="font-mono-code">+0 Poin</span>
+            </div>
+          </div>
+
+          <form onsubmit="submitOrderToSupabase(event)" class="space-y-3 text-xs">
+            <!-- NAMA PEMBELI & NO HP WA -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label for="custNameInput" class="block font-extrabold mb-1">Nama Pembeli *</label>
+                <input id="custNameInput" type="text" required oninput="syncMemberLookupByPhone()" placeholder="Contoh: Ibu Siti"
+                  class="w-full app-input px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label for="custWaInput" class="block font-extrabold mb-1">No. HP / WhatsApp *</label>
+                <input id="custWaInput" type="tel" required oninput="syncMemberLookupByPhone()" placeholder="081234567890"
+                  class="w-full app-input px-3 py-2 text-xs font-mono-code font-bold" />
+              </div>
+            </div>
+            <p id="phoneMemberHint" class="text-[11px] text-[var(--text-secondary)] m-0 leading-snug">
+              Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.
+            </p>
+
+            <!-- CATATAN / AMBIL DI TOKO -->
+            <div class="app-elevated p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="custAddressInput" class="font-extrabold text-xs">Catatan / Ambil di Toko *</label>
+                <button type="button" onclick="toggleDeliveryDetails()" id="toggleDeliveryBtn"
+                  class="text-[10px] font-extrabold text-accent bg-[var(--bg-surface)] px-2 py-1 rounded-lg border border-[var(--border-subtle)] cursor-pointer">
+                  ▸ Opsi GPS
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" onclick="applyQuickNote('Ambil di Toko')"
+                  class="px-2 py-1 rounded-full text-[10px] font-extrabold btn-accent cursor-pointer">
+                  🏪 Ambil di Toko
+                </button>
+                <button type="button" onclick="applyQuickNote('Ambil di Toko (Siang ini)')"
+                  class="px-2 py-1 rounded-full text-[10px] font-extrabold bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+                  ☀️ Siang
+                </button>
+                <button type="button" onclick="applyQuickNote('Ambil di Toko (Sore ini)')"
+                  class="px-2 py-1 rounded-full text-[10px] font-extrabold bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+                  🌆 Sore
+                </button>
+                <button type="button" onclick="applyQuickNote('Tolong pisahkan / plastikkan rapi')"
+                  class="px-2 py-1 rounded-full text-[10px] font-extrabold bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+                  🛍️ Plastik Rapi
+                </button>
+              </div>
+
+              <input id="custAddressInput" type="text" required value="Ambil di Toko" placeholder="Klik tombol di atas atau tulis catatan / alamat..."
+                class="w-full app-input px-3 py-2 text-xs font-semibold" />
+
+              <div id="deliveryExtraPanel" class="hidden pt-1 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] text-[var(--text-secondary)]">Titik lokasi kurir:</span>
+                  <button type="button" onclick="attachCustomerGps()" class="text-[10px] font-extrabold text-accent bg-accent-soft px-2.5 py-1 rounded-lg cursor-pointer">
+                    📍 Sertakan GPS Saya
+                  </button>
+                </div>
+                <div id="custGpsBadge" class="hidden text-[11px] font-mono-code text-emerald-700 bg-emerald-500/10 px-2.5 py-1.5 rounded-lg flex items-center justify-between">
+                  <span id="custGpsText">📍 Koordinat GPS terlampir</span>
+                  <button type="button" onclick="clearCustomerGps()" class="font-black text-rose-600 cursor-pointer">Hapus</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PILIHAN METODE PEMBAYARAN (TUNAI/COD vs QRIS DINAMIS) -->
+            <div class="space-y-2 pt-0.5">
+              <label class="block font-extrabold">Metode Pembayaran *</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="payBtnCod" onclick="selectPaymentMethod('COD / Bayar di Tempat')"
+                  class="p-2.5 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer">
+                  <div class="text-xs font-black">💵 COD / Tunai</div>
+                  <div class="text-[10px] text-[var(--text-secondary)]">Bayar saat ambil / tiba</div>
+                </button>
+                <button type="button" id="payBtnQris" onclick="selectPaymentMethod('QRIS Dinamis')"
+                  class="p-2.5 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer">
+                  <div class="text-xs font-black">⚡ QRIS Dinamis</div>
+                  <div class="text-[10px] text-[var(--text-secondary)]">Nominal otomatis terisi</div>
+                </button>
+              </div>
+
+              <!-- PANEL QRIS DINAMIS (NOMINAL OTOMATIS SESUAI TOTAL KERANJANG) -->
+              <div id="qrisPaymentPanel" class="hidden app-elevated p-3.5 rounded-2xl border-2 border-[var(--border-strong)] space-y-2.5 text-center">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-black">⚡ QRIS DINAMIS OTOMATIS</span>
+                  <span id="qrisDynamicRefBadge" class="text-[10px] font-mono-code font-bold text-[var(--text-secondary)]">TAG 54: IDR</span>
+                </div>
+                <div id="qrisMerchantLabel" class="text-xs font-black uppercase">TOKO SEMBAKO</div>
+
+                <div class="bg-[var(--bg-surface)] rounded-xl py-2 px-3 border border-[var(--border-subtle)]">
+                  <div class="text-[10px] font-bold text-[var(--text-secondary)]">Nominal Tagihan QRIS Dinamis</div>
+                  <div id="qrisDynamicAmountText" class="text-lg font-black text-accent font-mono-code">Rp 0</div>
+                </div>
+
+                <!-- KONTAINER QR CODE DINAMIS -->
+                <div class="flex justify-center">
+                  <div id="dynamicQrisQrWrapper" class="bg-white p-3 rounded-2xl border border-[var(--border-subtle)] shadow-sm inline-flex flex-col items-center justify-center">
+                    <div id="dynamicQrisQrBox" class="w-44 h-44 flex items-center justify-center"></div>
+                    <img id="qrisFallbackStaticImg" src="" alt="QRIS Toko" class="hidden w-44 h-44 object-contain" />
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-1.5">
+                  <button type="button" onclick="downloadDynamicQrisImage()"
+                    class="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-extrabold cursor-pointer">
+                    💾 Simpan QRIS
+                  </button>
+                  <button type="button" onclick="copyDynamicQrisPayload()"
+                    class="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-extrabold cursor-pointer">
+                    📋 Salin Kode QRIS
+                  </button>
+                </div>
+
+                <p id="qrisDynamicHelperText" class="text-[11px] text-[var(--text-secondary)] leading-relaxed m-0">
+                  Scan QRIS Dinamis di atas menggunakan GoPay, OVO, DANA, ShopeePay, atau Mobile Banking. Nominal <b>Rp 0</b> otomatis muncul di aplikasi pembayaran Anda.
+                </p>
+              </div>
+            </div>
+
+            <button id="submitOrderBtn" type="submit" class="w-full py-3 rounded-2xl btn-accent text-xs sm:text-sm font-black tracking-wide shadow-md flex items-center justify-center gap-2 cursor-pointer">
+              <span>🚀</span><span id="submitOrderBtnLabel">KIRIM PESANAN KE KASIR TOKO</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- PANEL 2: CEK POIN PELANGGAN, LOKASI GPS TOKO, JAM BUKA & CATATAN -->
+        <section id="rightPointsAndInfoSection" class="app-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-accent">⭐ Cek Poin & Info Toko</h3>
+            <span id="storeHoursSummaryText" class="px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code text-[10px]">⏰ 07:00 - 21:00</span>
+          </div>
+
+          <!-- KOLOM CEK POIN PELANGGAN DENGAN NO. TELEPON -->
+          <div id="pointCheckBox" class="app-elevated p-3 rounded-xl border border-[var(--border-subtle)] space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <label for="checkPointPhoneInput" class="font-black text-accent flex items-center gap-1.5">
+                <span>🔍</span><span>Cek Poin Pelanggan</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span id="pointCheckSummaryBadge" class="hidden px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code font-black text-[10px]"></span>
+                <button type="button" id="togglePointCheckBtn" onclick="togglePointCheckBox()"
+                  class="px-2 py-0.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[10px] font-extrabold text-[var(--text-secondary)] cursor-pointer">
+                  Minimize
+                </button>
+              </div>
+            </div>
+            <div id="pointCheckBody" class="space-y-2">
+              <div class="flex gap-1.5">
+                <input id="checkPointPhoneInput" type="tel" inputmode="tel"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();checkCustomerPointsByPhone(true);}"
+                  placeholder="No. HP / WA (081234567890)"
+                  class="flex-1 app-input px-3 py-2 text-xs font-mono-code font-bold" />
+                <button type="button" onclick="checkCustomerPointsByPhone(true)"
+                  class="px-3 py-2 rounded-xl btn-accent text-xs font-black shrink-0 cursor-pointer">
+                  Cek Poin
+                </button>
+              </div>
+              <div id="checkPointResult" class="hidden rounded-xl p-2.5 text-[11px] font-bold border border-[var(--border-subtle)] bg-[var(--bg-surface)]"></div>
+            </div>
+          </div>
+
+          <!-- STATUS POIN LOYALITAS PELANGGAN -->
+          <div id="memberPointBanner" class="hidden app-elevated p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-black text-emerald-800">⭐ Info Poin Member</div>
+              <p id="memberPointDetail" class="text-[11px] font-bold text-[var(--text-primary)] m-0 mt-0.5"></p>
+            </div>
+            <span id="memberPointBadge" class="px-2.5 py-1 rounded-full btn-accent font-mono-code font-black text-[11px] shrink-0">0 Poin</span>
+          </div>
+
+          <!-- PEMBERITAHUAN BILA NO. TELEPON BELUM TERDAFTAR -->
+          <div id="unregisteredPhoneNotice" class="hidden app-elevated p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2 text-xs">
+            <span class="text-base leading-none mt-0.5">ℹ️</span>
+            <div class="min-w-0 flex-1">
+              <div id="unregisteredPhoneTitle" class="font-black text-amber-800">No. Telepon Belum Terdaftar di Aplikasi Kasir</div>
+              <p id="unregisteredPhoneDesc" class="text-[11px] font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">
+                Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.
+              </p>
+            </div>
+          </div>
+
+          <!-- INFO LOKASI GPS & WA TOKO -->
+          <div class="app-elevated p-3 space-y-2">
+            <div class="text-xs font-black text-accent flex items-center gap-1.5">
+              <span>📍</span><span>Lokasi & Kontak Toko</span>
+            </div>
+            <p id="storeAddressDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0">
+              Alamat toko belum diatur oleh admin.
+            </p>
+            <p id="storeGpsCoordText" class="text-[11px] font-mono-code text-[var(--text-muted)] m-0"></p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a id="storeGpsLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
+                class="px-3 py-2 rounded-xl bg-[var(--bg-surface)] text-xs font-extrabold text-[var(--text-primary)] flex items-center justify-center gap-1.5 border border-[var(--border-strong)]">
+                <span>🗺️</span><span>GPS Toko</span>
+              </a>
+              <a id="storeDirectWaBtn" href="#" target="_blank" rel="noopener noreferrer"
+                class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+                <span>💬</span><span>WA Toko</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- CATATAN TOKO -->
+          <div id="storeNoteBox" class="app-elevated p-3 rounded-xl border border-[var(--border-strong)] flex items-start gap-2">
+            <span class="text-base leading-none mt-0.5">📢</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-black text-accent uppercase tracking-wide">Catatan & Pengumuman Toko</div>
+              <p id="storeNoteDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-relaxed m-0 mt-0.5">
+                Selamat berbelanja! Ketuk foto produk di tab kiri untuk menambahkan ke keranjang.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: RIWAYAT & STATUS PESANAN SAYA -->
+        <section id="myOrdersSection" class="hidden app-card p-4 space-y-3 border-2 border-[var(--border-strong)]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-sm font-black">📦 Status Pesanan & Nota</h3>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-extrabold">Auto-Sync</span>
+              </div>
+              <p class="text-[10px] text-[var(--text-secondary)]">Otomatis berbunyi saat kasir memproses pesanan</p>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="clearMyLocalOrderHistory()" class="px-2 py-1 rounded-xl app-elevated text-rose-600 text-[10px] font-extrabold cursor-pointer">🗑️</button>
+              <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-2.5 py-1 rounded-xl bg-accent-soft text-accent text-[11px] font-black cursor-pointer">🔄 Cek</button>
+            </div>
+          </div>
+          <div id="myOrdersList" class="space-y-2.5"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FLOATING CART BAR DI BAWAH LAYAR (KHUSUS MOBILE UNTUK PINDAH KE TAB PEMBAYARAN) -->
+  <div id="floatingCartBar" style="position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 900;" class="hidden lg:hidden">
+    <button type="button" onclick="scrollToCheckout()" class="w-full py-3 px-4 rounded-2xl btn-accent shadow-2xl flex items-center justify-between text-xs font-black cursor-pointer">
+      <span id="floatingCartCount">🛒 0 Item di Keranjang</span>
+      <span id="floatingCartTotal" class="font-mono-code">Rp 0 • Ke Pembayaran →</span>
+    </button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI & STATE (SINKRON GLOBAL KE SUPABASE UNTUK SEMUA PERANGKAT)
+    // =========================================================================
+    const LOCAL_CFG_KEY = 'alhajj_order_admin_locked_cfg_v2';
+    const MY_ORDERS_KEY = 'alhajj_my_online_orders_v1';
+    const BUYER_PROFILE_KEY = 'alhajj_buyer_profile_v1';
+    const DEFAULT_STORE_KEY = 'alhajj-store-01';
+    const DEFAULT_ADMIN_PIN = '1234';
+    const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
+
+    const HARDCODED_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
+    const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
+    const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
+
+    // Default Template EMVCo QRIS jika admin belum mengisi payload QRIS khusus
+    const DEFAULT_QRIS_TEMPLATE = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10200000000010303UMI5204541153033605802ID5917AL-HAJJ KASIR PRO6011BANJARMASIN6105701116304';
+
+    let sbConfig = {
+      url: '',
+      anonKey: '',
+      storeKey: DEFAULT_STORE_KEY,
+      adminPin: DEFAULT_ADMIN_PIN,
+      storeGpsUrl: '',
+      storeWaNumber: '',
+      storeNote: '',
+      openTime: '07:00',
+      closeTime: '21:00',
+      storeOpenMode: 'auto',
+      closedMessage: 'Maaf, toko sedang tutup. Silakan order kembali saat jam buka.',
+      qrisMerchant: '',
+      qrisPayload: '',
+      qrisImageDataUrl: '',
+      logoDataUrl: '',
+      bgPreset: 'pastel-rose',
+      bgImageDataUrl: '',
+      pointsEnabled: true
+    };
+
+    let storePayload = {
+      products: [],
+      onlineOrders: [],
+      orders: [],
+      customers: [],
+      settings: {
+        storeName: 'Al-HAJJ_kasir.pro',
+        storeTagline: 'Katalog Order Online & Pembayaran QRIS Dinamis',
+        storeAddress: '',
+        storePhone: '',
+        storeNote: '',
+        storeGpsUrl: '',
+        openTime: '07:00',
+        closeTime: '21:00',
+        storeOpenMode: 'auto',
+        closedMessage: 'Maaf, toko sedang tutup. Silakan order kembali saat jam buka.',
+        qrisImageDataUrl: '',
+        qrisPayload: '',
+        qrisMerchant: '',
+        adminPin: DEFAULT_ADMIN_PIN,
+        appLogoDataUrl: '',
+        bgPreset: 'pastel-rose',
+        bgImageDataUrl: '',
+        pointsEnabled: true
+      }
+    };
+
+    const BG_PRESETS = {
+      'pastel-rose': {
+        bgApp: '#f6f5fc',
+        bgSurface: '#ffffff',
+        bgElevated: '#f3f1fa',
+        bgInput: '#ffffff',
+        borderSubtle: 'rgba(24, 24, 27, 0.08)',
+        textPrimary: '#18181b',
+        textSecondary: '#4b5563',
+        textMuted: '#6b7280',
+        gradient: 'radial-gradient(circle at 8% 4%, rgba(251, 207, 232, 0.55), transparent 42%), radial-gradient(circle at 92% 10%, rgba(186, 230, 253, 0.55), transparent 44%), #f6f5fc',
+        dark: false
+      },
+      'mint-fresh': {
+        bgApp: '#ecfdf5',
+        bgSurface: '#f7fee7',
+        bgElevated: '#d1fae5',
+        bgInput: '#ffffff',
+        borderSubtle: 'rgba(6, 95, 70, 0.14)',
+        textPrimary: '#064e3b',
+        textSecondary: '#047857',
+        textMuted: '#059669',
+        gradient: 'radial-gradient(circle at 10% 6%, rgba(167, 243, 208, 0.65), transparent 42%), radial-gradient(circle at 90% 12%, rgba(186, 230, 253, 0.52), transparent 44%), #ecfdf5',
+        dark: false
+      },
+      'warm-cream': {
+        bgApp: '#fffbeb',
+        bgSurface: '#fefce8',
+        bgElevated: '#fef3c7',
+        bgInput: '#ffffff',
+        borderSubtle: 'rgba(146, 64, 14, 0.14)',
+        textPrimary: '#451a03',
+        textSecondary: '#78350f',
+        textMuted: '#92400e',
+        gradient: 'radial-gradient(circle at 12% 5%, rgba(253, 230, 138, 0.6), transparent 42%), radial-gradient(circle at 88% 12%, rgba(254, 215, 170, 0.6), transparent 44%), #fffbeb',
+        dark: false
+      },
+      'sky-breeze': {
+        bgApp: '#f0f9ff',
+        bgSurface: '#f8fafc',
+        bgElevated: '#e0f2fe',
+        bgInput: '#ffffff',
+        borderSubtle: 'rgba(3, 105, 161, 0.14)',
+        textPrimary: '#0c4a6e',
+        textSecondary: '#0369a1',
+        textMuted: '#0284c7',
+        gradient: 'radial-gradient(circle at 10% 5%, rgba(186, 230, 253, 0.65), transparent 42%), radial-gradient(circle at 90% 10%, rgba(221, 214, 254, 0.55), transparent 44%), #f0f9ff',
+        dark: false
+      },
+      'lavender-mist': {
+        bgApp: '#faf5ff',
+        bgSurface: '#fdf4ff',
+        bgElevated: '#f3e8ff',
+        bgInput: '#ffffff',
+        borderSubtle: 'rgba(107, 33, 168, 0.14)',
+        textPrimary: '#3b0764',
+        textSecondary: '#6b21a8',
+        textMuted: '#7e22ce',
+        gradient: 'radial-gradient(circle at 10% 5%, rgba(233, 213, 255, 0.65), transparent 42%), radial-gradient(circle at 90% 12%, rgba(251, 207, 232, 0.55), transparent 44%), #faf5ff',
+        dark: false
+      },
+      'midnight-slate': {
+        bgApp: '#0f172a',
+        bgSurface: '#1e293b',
+        bgElevated: '#334155',
+        bgInput: '#0f172a',
+        borderSubtle: 'rgba(248, 250, 252, 0.14)',
+        textPrimary: '#f8fafc',
+        textSecondary: '#cbd5e1',
+        textMuted: '#94a3b8',
+        gradient: 'radial-gradient(circle at 12% 6%, rgba(124, 58, 237, 0.35), transparent 45%), radial-gradient(circle at 88% 12%, rgba(225, 29, 116, 0.25), transparent 45%), #0f172a',
+        dark: true
+      }
+    };
+
+    let cart = [];
+    let selectedCategory = 'Semua';
+    let selectedPaymentMethod = 'COD / Bayar di Tempat';
+    let customerGpsLink = '';
+    let supabaseClient = null;
+    let toastTimer = null;
+    let floatingProductTimer = null;
+    let tempUploadedQrisDataUrl = '';
+    let tempUploadedLogoDataUrl = '';
+    let tempUploadedBgDataUrl = '';
+    let tempBgPreset = 'pastel-rose';
+    let lastKnownOrderStatuses = {};
+    let audioCtx = null;
+    let activeReceiptOrder = null;
+    let currentDynamicQrisPayload = '';
+    let activeMobileTab = 'products';
+    let activeRightSubTab = 'checkout';
+
+    function safeCall(fnName, fn) {
+      try {
+        return fn();
+      } catch (err) {
+        console.error(`[${fnName}] error:`, err);
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI 2 TAB BERSEBELAHAN (MOBILE & SUB-TAB PANEL KANAN)
+    // =========================================================================
+    function switchMobileSplitTab(tabName) {
+      activeMobileTab = tabName;
+      const leftPanel = document.getElementById('leftTabProducts');
+      const rightPanel = document.getElementById('rightTabPayment');
+      const btnLeft = document.getElementById('mobileTabBtnLeft');
+      const btnRight = document.getElementById('mobileTabBtnRight');
+
+      if (!leftPanel || !rightPanel) return;
+
+      if (tabName === 'payment') {
+        leftPanel.classList.add('hidden', 'lg:block');
+        rightPanel.classList.remove('hidden');
+        if (btnRight) btnRight.className = 'py-2 px-3 rounded-xl btn-accent text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer';
+        if (btnLeft) btnLeft.className = 'py-2 px-3 rounded-xl app-elevated text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer';
+      } else {
+        rightPanel.classList.add('hidden', 'lg:block');
+        leftPanel.classList.remove('hidden');
+        if (btnLeft) btnLeft.className = 'py-2 px-3 rounded-xl btn-accent text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer';
+        if (btnRight) btnRight.className = 'py-2 px-3 rounded-xl app-elevated text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer';
+      }
+    }
+
+    function switchRightPanelSubTab(subTab) {
+      activeRightSubTab = subTab;
+      const btnCheckout = document.getElementById('rightSubBtnCheckout');
+      const btnPoints = document.getElementById('rightSubBtnPoints');
+      const btnOrders = document.getElementById('rightSubBtnOrders');
+
+      const activeCls = 'py-2 px-2 rounded-xl btn-accent flex items-center justify-center gap-1 cursor-pointer';
+      const idleCls = 'py-2 px-2 rounded-xl app-elevated flex items-center justify-center gap-1 cursor-pointer';
+
+      if (btnCheckout) btnCheckout.className = subTab === 'checkout' ? activeCls : idleCls;
+      if (btnPoints) btnPoints.className = subTab === 'points' ? activeCls : idleCls;
+      if (btnOrders) btnOrders.className = subTab === 'orders' ? `${activeCls} relative` : `${idleCls} relative`;
+
+      const targetMap = {
+        checkout: document.getElementById('checkoutSection'),
+        points: document.getElementById('rightPointsAndInfoSection'),
+        orders: document.getElementById('myOrdersSection')
+      };
+      const targetEl = targetMap[subTab];
+      if (targetEl) {
+        if (subTab === 'orders' && targetEl.classList.contains('hidden')) {
+          showToast('ℹ️ Belum Ada Pesanan', 'Anda belum memiliki pesanan aktif di perangkat ini.');
+          return;
+        }
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // =========================================================================
+    // GENERATOR QRIS DINAMIS EMVCo (CRC16-CCITT + TAG 54 NOMINAL OTOMATIS)
+    // =========================================================================
+    function computeCrc16Ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function parseEmvTlv(raw) {
+      const tags = [];
+      let i = 0;
+      while (i + 4 <= raw.length) {
+        const tag = raw.slice(i, i + 2);
+        const len = parseInt(raw.slice(i + 2, i + 4), 10);
+        if (Number.isNaN(len) || len < 0 || i + 4 + len > raw.length) break;
+        const val = raw.slice(i + 4, i + 4 + len);
+        tags.push({ tag, val });
+        i += 4 + len;
+      }
+      return tags;
+    }
+
+    function buildDynamicQrisString(baseStaticPayload, amountInt, merchantNameOverride = '') {
+      const cleanBase = String(baseStaticPayload || '').trim() || DEFAULT_QRIS_TEMPLATE;
+      const numericAmount = Math.max(0, Math.round(Number(amountInt) || 0));
+
+      // Jika base tidak berformat EMVCo standar, buat payload teks dinamis terstruktur
+      if (!cleanBase.startsWith('000201')) {
+        return `${cleanBase}|AMOUNT:${numericAmount}|CURRENCY:IDR`;
+      }
+
+      const parsed = parseEmvTlv(cleanBase);
+      if (!parsed.length) return cleanBase;
+
+      const filtered = [];
+      let hasTag01 = false;
+      let hasTag54 = false;
+
+      for (const item of parsed) {
+        if (item.tag === '63') continue; // CRC lama dibuang, dihitung ulang di akhir
+        if (item.tag === '01') {
+          hasTag01 = true;
+          // 12 = Dynamic QRIS
+          filtered.push({ tag: '01', val: numericAmount > 0 ? '12' : '11' });
+        } else if (item.tag === '54') {
+          hasTag54 = true;
+          if (numericAmount > 0) {
+            filtered.push({ tag: '54', val: String(numericAmount) });
+          }
+        } else if (item.tag === '59' && merchantNameOverride) {
+          filtered.push({ tag: '59', val: merchantNameOverride.slice(0, 25).toUpperCase() });
+        } else {
+          filtered.push(item);
+        }
+      }
+
+      if (!hasTag01) {
+        filtered.splice(1, 0, { tag: '01', val: numericAmount > 0 ? '12' : '11' });
+      }
+
+      if (!hasTag54 && numericAmount > 0) {
+        // Sisipkan Tag 54 tepat setelah Tag 53 (Currency) atau sebelum Tag 58 (Country)
+        const idx53 = filtered.findIndex(t => t.tag === '53');
+        const insertIdx = idx53 !== -1 ? idx53 + 1 : filtered.length;
+        filtered.splice(insertIdx, 0, { tag: '54', val: String(numericAmount) });
+      }
+
+      let body = filtered
+        .map(t => `${t.tag}${String(t.val.length).padStart(2, '0')}${t.val}`)
+        .join('');
+      body += '6304';
+      const crc = computeCrc16Ccitt(body);
+      return body + crc;
+    }
+
+    function updateDynamicQrisDisplay() {
+      const s = storePayload.settings || {};
+      const merchant = (s.qrisMerchant || sbConfig.qrisMerchant || s.storeName || 'TOKO SEMBAKO').trim();
+      const basePayload = (s.qrisPayload || sbConfig.qrisPayload || '').trim();
+      const staticFallbackImg = (s.qrisImageDataUrl || sbConfig.qrisImageDataUrl || '').trim();
+
+      const totalAmount = cart.reduce((sum, i) => sum + (Number(i.qty || 0) * Number(i.price || 0)), 0);
+
+      const merchantEl = document.getElementById('qrisMerchantLabel');
+      const amountEl = document.getElementById('qrisDynamicAmountText');
+      const refBadgeEl = document.getElementById('qrisDynamicRefBadge');
+      const helperEl = document.getElementById('qrisDynamicHelperText');
+      const qrBoxEl = document.getElementById('dynamicQrisQrBox');
+      const staticImgEl = document.getElementById('qrisFallbackStaticImg');
+
+      if (merchantEl) merchantEl.textContent = merchant;
+      if (amountEl) amountEl.textContent = formatRp(totalAmount);
+      if (refBadgeEl) {
+        refBadgeEl.textContent = totalAmount > 0 ? `DINAMIS • ${formatRp(totalAmount)}` : 'MENUNGGU ITEM';
+      }
+      if (helperEl) {
+        helperEl.innerHTML = totalAmount > 0
+          ? `Scan QRIS Dinamis di atas menggunakan GoPay, OVO, DANA, ShopeePay, atau Mobile Banking. Nominal <b>${formatRp(totalAmount)}</b> otomatis muncul di aplikasi pembayaran Anda.`
+          : `Tambahkan produk di <b>Tab Kiri</b> terlebih dahulu agar kode <b>QRIS Dinamis</b> menghasilkan nominal tagihan otomatis.`;
+      }
+
+      // Gunakan QRIS Dinamis EMVCo jika tersedia payload atau default template, kecuali admin hanya upload gambar statis tanpa payload
+      const effectiveBasePayload = basePayload || (!staticFallbackImg ? DEFAULT_QRIS_TEMPLATE : '');
+      if (effectiveBasePayload && typeof window.QRCode !== 'undefined' && qrBoxEl) {
+        currentDynamicQrisPayload = buildDynamicQrisString(effectiveBasePayload, totalAmount, merchant);
+        qrBoxEl.classList.remove('hidden');
+        if (staticImgEl) staticImgEl.classList.add('hidden');
+        qrBoxEl.innerHTML = '';
+        new window.QRCode(qrBoxEl, {
+          text: currentDynamicQrisPayload,
+          width: 176,
+          height: 176,
+          colorDark: '#18181b',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else if (staticFallbackImg && staticImgEl && qrBoxEl) {
+        currentDynamicQrisPayload = '';
+        qrBoxEl.classList.add('hidden');
+        staticImgEl.src = staticFallbackImg;
+        staticImgEl.classList.remove('hidden');
+      }
+    }
+
+    function downloadDynamicQrisImage() {
+      const qrBoxEl = document.getElementById('dynamicQrisQrBox');
+      const canvas = qrBoxEl ? qrBoxEl.querySelector('canvas') : null;
+      const img = qrBoxEl ? qrBoxEl.querySelector('img') : null;
+      const staticImg = document.getElementById('qrisFallbackStaticImg');
+
+      let dataUrl = '';
+      if (canvas) {
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img && img.src) {
+        dataUrl = img.src;
+      } else if (staticImg && !staticImg.classList.contains('hidden') && staticImg.src) {
+        dataUrl = staticImg.src;
+      }
+
+      if (!dataUrl) {
+        showToast('⚠️ QRIS Belum Siap', 'Pilih produk terlebih dahulu untuk membuat QRIS Dinamis.', true);
+        return;
+      }
+
+      const totalAmount = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `QRIS-Dinamis-Rp${Math.round(totalAmount)}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('💾 QRIS Dinamis Disimpan', `Gambar QRIS nominal ${formatRp(totalAmount)} berhasil diunduh.`);
+    }
+
+    function copyDynamicQrisPayload() {
+      if (!currentDynamicQrisPayload) {
+        showToast('ℹ️ Payload Tidak Tersedia', 'Saat ini menggunakan gambar QRIS statis.', true);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentDynamicQrisPayload).then(() => {
+          showToast('📋 Kode QRIS Disalin', 'String payload QRIS Dinamis berhasil disalin ke clipboard.');
+        }).catch(() => {
+          showToast('⚠️ Gagal Menyalin', 'Browser membatasi akses clipboard.', true);
+        });
+      }
+    }
+
+    // =========================================================================
+    // PAYLOAD & SINKRONISASI SUPABASE
+    // =========================================================================
+    function unwrapCloudPayload(rawPayload) {
+      if (!rawPayload) return {};
+      let obj = rawPayload;
+      if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (_) { return {}; }
+      }
+      if (!obj || typeof obj !== 'object') return {};
+      const nested = obj.state || obj.cloudState || obj.storeData || obj.payload || obj.data;
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        return { ...obj, ...nested };
+      }
+      return obj;
+    }
+
+    function extractProductsFromPayload(rawPayload) {
+      const payload = unwrapCloudPayload(rawPayload);
+      if (!payload || typeof payload !== 'object') return [];
+      const candidates = [
+        payload.products,
+        payload.items,
+        payload.catalog,
+        payload.inventory,
+        payload.goods,
+        payload.produk,
+        payload.barang
+      ];
+      for (const arr of candidates) {
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+      return Array.isArray(payload.products) ? payload.products : [];
+    }
+
+    function extractAllOrdersFromPayload(rawPayload) {
+      const payload = unwrapCloudPayload(rawPayload);
+      if (!payload || typeof payload !== 'object') return [];
+      const primary = Array.isArray(payload.onlineOrders) ? payload.onlineOrders : [];
+      const secondary = Array.isArray(payload.orders) ? payload.orders : [];
+      const tertiary = Array.isArray(payload.incomingOrders) ? payload.incomingOrders : [];
+      const seen = new Set();
+      const merged = [];
+      [...primary, ...secondary, ...tertiary].forEach(o => {
+        if (!o || typeof o !== 'object') return;
+        const oid = String(o.id || o.orderId || o.code || '').trim();
+        if (!oid || seen.has(oid)) return;
+        seen.add(oid);
+        merged.push({ ...o, id: oid });
+      });
+      return merged;
+    }
+
+    function syncCloudSettingsIntoLocalConfig(cloudSettings = {}) {
+      if (!cloudSettings || typeof cloudSettings !== 'object') return;
+
+      const mergedSettings = {
+        ...storePayload.settings,
+        ...cloudSettings
+      };
+
+      if (mergedSettings.openTime) sbConfig.openTime = String(mergedSettings.openTime).trim();
+      if (mergedSettings.closeTime) sbConfig.closeTime = String(mergedSettings.closeTime).trim();
+      if (mergedSettings.storeOpenMode) sbConfig.storeOpenMode = String(mergedSettings.storeOpenMode).trim();
+      if (typeof mergedSettings.closedMessage === 'string' && mergedSettings.closedMessage.trim()) {
+        sbConfig.closedMessage = mergedSettings.closedMessage.trim();
+      }
+      if (typeof mergedSettings.storePhone === 'string' && mergedSettings.storePhone.trim()) {
+        sbConfig.storeWaNumber = mergedSettings.storePhone.trim();
+      }
+      if (typeof mergedSettings.storeWaNumber === 'string' && mergedSettings.storeWaNumber.trim()) {
+        sbConfig.storeWaNumber = mergedSettings.storeWaNumber.trim();
+      }
+      if (typeof mergedSettings.storeNote === 'string') {
+        sbConfig.storeNote = mergedSettings.storeNote.trim();
+      }
+      if (typeof mergedSettings.storeGpsUrl === 'string') {
+        sbConfig.storeGpsUrl = mergedSettings.storeGpsUrl.trim();
+      }
+      if (typeof mergedSettings.qrisMerchant === 'string') {
+        sbConfig.qrisMerchant = mergedSettings.qrisMerchant.trim();
+      }
+      if (typeof mergedSettings.qrisPayload === 'string') {
+        sbConfig.qrisPayload = mergedSettings.qrisPayload.trim();
+      }
+      if (typeof mergedSettings.qrisImageDataUrl === 'string') {
+        sbConfig.qrisImageDataUrl = mergedSettings.qrisImageDataUrl;
+      }
+      if (typeof mergedSettings.appLogoDataUrl === 'string') {
+        sbConfig.logoDataUrl = mergedSettings.appLogoDataUrl;
+      }
+      if (typeof mergedSettings.bgPreset === 'string' && BG_PRESETS[mergedSettings.bgPreset]) {
+        sbConfig.bgPreset = mergedSettings.bgPreset;
+      }
+      if (typeof mergedSettings.bgImageDataUrl === 'string') {
+        sbConfig.bgImageDataUrl = mergedSettings.bgImageDataUrl;
+      }
+      if (typeof mergedSettings.adminPin === 'string' && mergedSettings.adminPin.trim()) {
+        sbConfig.adminPin = mergedSettings.adminPin.trim();
+      }
+      if (typeof mergedSettings.pointsEnabled === 'boolean') {
+        sbConfig.pointsEnabled = mergedSettings.pointsEnabled;
+      }
+
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      } catch (_) {}
+    }
+
+    async function persistSettingsToSupabase(settingsPatch, showSuccessToast = false) {
+      const client = getClient();
+      if (!client) {
+        if (showSuccessToast) {
+          showToast('⚠️ Tersimpan Lokal Saja', 'Supabase belum terhubung sehingga pengaturan belum tersinkron ke perangkat lain.', true);
+        }
+        return false;
+      }
+
+      let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      const { data: latestRow, error: readErr } = await client
+        .from('kasir_cloud_state')
+        .select('*')
+        .eq('store_key', targetStoreKey)
+        .maybeSingle();
+
+      if (readErr) throw readErr;
+
+      const unwrapped = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
+      const basePayload = (unwrapped && typeof unwrapped === 'object' && Object.keys(unwrapped).length > 0)
+        ? unwrapped
+        : { ...storePayload };
+
+      const mergedSettings = {
+        ...(storePayload.settings || {}),
+        ...(basePayload.settings || {}),
+        ...settingsPatch,
+        settingsUpdatedAt: new Date().toISOString()
+      };
+
+      const nextPayload = {
+        ...basePayload,
+        products: Array.isArray(basePayload.products) && basePayload.products.length > 0
+          ? basePayload.products
+          : (storePayload.products || []),
+        settings: mergedSettings
+      };
+
+      const { data: savedRow, error: writeErr } = await client
+        .from('kasir_cloud_state')
+        .upsert({
+          store_key: targetStoreKey,
+          payload: nextPayload,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'store_key' })
+        .select('store_key')
+        .maybeSingle();
+
+      if (writeErr) throw writeErr;
+      if (!savedRow) {
+        throw new Error('Supabase menolak penyimpanan pengaturan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
+      }
+
+      storePayload = {
+        ...storePayload,
+        ...nextPayload,
+        settings: mergedSettings
+      };
+      syncCloudSettingsIntoLocalConfig(mergedSettings);
+      return true;
+    }
+
+    // =========================================================================
+    // JAM BUKA & TUTUP TOKO + SEGEL PRODUK
+    // =========================================================================
+    function timeStrToMinutes(hhmm) {
+      const match = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+      if (!match) return null;
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+      return h * 60 + m;
+    }
+
+    function getStoreHoursConfig() {
+      const s = storePayload.settings || {};
+      const openTime = (s.openTime || sbConfig.openTime || s.storeOpenTime || '07:00').trim() || '07:00';
+      const closeTime = (s.closeTime || sbConfig.closeTime || s.storeCloseTime || '21:00').trim() || '21:00';
+      const mode = (s.storeOpenMode || sbConfig.storeOpenMode || 'auto').trim();
+      const closedMessage = (s.closedMessage || sbConfig.closedMessage || 'Maaf, toko sedang tutup. Silakan order kembali saat jam buka.').trim();
+      return { openTime, closeTime, mode, closedMessage };
+    }
+
+    function evaluateStoreOpenState(overrideOpenTime = null, overrideCloseTime = null, overrideMode = null) {
+      const cfg = getStoreHoursConfig();
+      const openTime = overrideOpenTime || cfg.openTime;
+      const closeTime = overrideCloseTime || cfg.closeTime;
+      const mode = overrideMode || cfg.mode;
+
+      if (mode === 'open') {
+        return { isOpen: true, label: `Buka • ${openTime}–${closeTime}`, reason: 'Dibuka manual oleh admin' };
+      }
+      if (mode === 'closed') {
+        return { isOpen: false, label: `Tutup • ${openTime}–${closeTime}`, reason: 'Ditutup sementara oleh admin' };
+      }
+
+      const openMin = timeStrToMinutes(openTime);
+      const closeMin = timeStrToMinutes(closeTime);
+      if (openMin === null || closeMin === null || openMin === closeMin) {
+        return { isOpen: true, label: `Buka • ${openTime}–${closeTime}`, reason: 'Jam operasional aktif' };
+      }
+
+      const now = new Date();
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      let isOpenNow = false;
+      if (closeMin > openMin) {
+        isOpenNow = curMin >= openMin && curMin < closeMin;
+      } else {
+        isOpenNow = curMin >= openMin || curMin < closeMin;
+      }
+
+      return {
+        isOpen: isOpenNow,
+        label: isOpenNow ? `Buka • ${openTime}–${closeTime}` : `Tutup • ${openTime}–${closeTime}`,
+        reason: isOpenNow ? `Jam buka ${openTime} - ${closeTime}` : `Jam buka ${openTime} - ${closeTime}`
+      };
+    }
+
+    function applyStoreHoursState() {
+      const cfg = getStoreHoursConfig();
+      const status = evaluateStoreOpenState();
+      const badge = document.getElementById('storeOpenStatusBadge');
+      const hoursPill = document.getElementById('storeHoursSummaryText');
+      const closedBanner = document.getElementById('storeClosedBanner');
+      const closedDesc = document.getElementById('storeClosedDesc');
+      const catalogSub = document.getElementById('catalogSubtitleText');
+      const submitBtn = document.getElementById('submitOrderBtn');
+      const submitLabel = document.getElementById('submitOrderBtnLabel');
+
+      if (badge) {
+        badge.textContent = status.isOpen ? `🟢 Buka (${cfg.openTime}–${cfg.closeTime})` : `🔒 Tutup (${cfg.openTime}–${cfg.closeTime})`;
+        badge.className = status.isOpen
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+      }
+
+      if (hoursPill) {
+        hoursPill.textContent = `⏰ Buka ${cfg.openTime} – ${cfg.closeTime}`;
+      }
+
+      if (catalogSub) {
+        catalogSub.textContent = status.isOpen
+          ? 'Ketuk foto barang untuk tambah ke keranjang • Stok tersinkron kasir'
+          : `🔒 Toko sedang tutup (${cfg.openTime} – ${cfg.closeTime}) • Semua produk disegel sementara`;
+      }
+
+      if (closedBanner) {
+        if (status.isOpen) {
+          closedBanner.classList.add('hidden');
+        } else {
+          closedBanner.classList.remove('hidden');
+          if (closedDesc) {
+            closedDesc.textContent = `${cfg.closedMessage} (Jam operasional: ${cfg.openTime} – ${cfg.closeTime}). Produk disegel & tidak dapat diklik.`;
+          }
+        }
+      }
+
+      if (submitBtn && submitLabel) {
+        if (status.isOpen) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+          submitLabel.textContent = 'KIRIM PESANAN KE KASIR TOKO';
+        } else {
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+          submitLabel.textContent = `TOKO TUTUP (BUKA ${cfg.openTime})`;
+        }
+      }
+
+      renderCatalog();
+    }
+
+    function updateAdminHoursPreview() {
+      const openTime = document.getElementById('cfgOpenTime')?.value || '07:00';
+      const closeTime = document.getElementById('cfgCloseTime')?.value || '21:00';
+      const mode = document.getElementById('cfgStoreOpenMode')?.value || 'auto';
+      const previewEl = document.getElementById('adminLiveHoursPreview');
+      if (!previewEl) return;
+      const st = evaluateStoreOpenState(openTime, closeTime, mode);
+      previewEl.textContent = st.label;
+      previewEl.className = st.isOpen
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-700';
+    }
+
+    // =========================================================================
+    // HAPUS BEKAS TRANSAKSI
+    // =========================================================================
+    function renderAdminTransactionsManager() {
+      const listEl = document.getElementById('adminTransactionsList');
+      const countEl = document.getElementById('adminTxCountBadge');
+      if (!listEl) return;
+
+      const allOrders = extractAllOrdersFromPayload(storePayload);
+      if (countEl) countEl.textContent = `${allOrders.length} Transaksi`;
+
+      if (!allOrders.length) {
+        listEl.innerHTML = `<div class="text-[11px] text-[var(--text-muted)] py-2 text-center">Tidak ada bekas transaksi.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = allOrders.map(o => {
+        const oid = String(o.id || '');
+        const when = o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        return `
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0">
+              <div class="font-mono-code font-black truncate">${escapeHtml(oid)} • <span class="text-accent">${escapeHtml(o.status || 'Baru')}</span></div>
+              <div class="text-[10px] text-[var(--text-secondary)] truncate">${escapeHtml(o.customerName || '-')} • ${formatRp(o.total || 0)} • ${escapeHtml(when)}</div>
+            </div>
+            <button type="button" onclick="deleteSingleTransaction('${escapeHtml(oid)}')"
+              class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-700 font-black shrink-0 cursor-pointer">
+              Hapus
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    async function persistOrdersDeletion(remainingOrders) {
+      const client = getClient();
+      let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+
+      const nextPayload = {
+        ...storePayload,
+        onlineOrders: remainingOrders,
+        orders: remainingOrders,
+        incomingOrders: remainingOrders
+      };
+
+      if (client) {
+        const { data: savedRow, error } = await client
+          .from('kasir_cloud_state')
+          .upsert({
+            store_key: targetStoreKey,
+            payload: nextPayload,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'store_key' })
+          .select('store_key')
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!savedRow) {
+          throw new Error('Supabase menolak penghapusan transaksi (periksa kebijakan RLS UPDATE/INSERT).');
+        }
+      }
+
+      storePayload = nextPayload;
+      renderMyOrders();
+      renderAdminTransactionsManager();
+    }
+
+    async function deleteSingleTransaction(orderId) {
+      if (!orderId) return;
+      try {
+        const current = extractAllOrdersFromPayload(storePayload);
+        const filtered = current.filter(o => String(o.id || '') !== String(orderId));
+        await persistOrdersDeletion(filtered);
+        showToast('🗑️ Transaksi Dihapus', `Transaksi ${orderId} berhasil dihapus.`);
+      } catch (err) {
+        console.error('Delete single transaction error:', err);
+        showToast('❌ Gagal Menghapus', err?.message || 'Tidak dapat menghapus transaksi.', true);
+      }
+    }
+
+    async function deleteFinishedTransactions(mode = 'done') {
+      try {
+        const current = extractAllOrdersFromPayload(storePayload);
+        if (!current.length) {
+          showToast('ℹ️ Kosong', 'Tidak ada transaksi untuk dihapus.');
+          return;
+        }
+        const filtered = mode === 'all'
+          ? []
+          : current.filter(o => !['Selesai', 'Ditolak', 'Batal', 'Dibatalkan'].includes(String(o.status || '')));
+
+        const deletedCount = current.length - filtered.length;
+        if (deletedCount <= 0) {
+          showToast('ℹ️ Tidak Ada yang Cocok', 'Tidak ada transaksi berstatus Selesai atau Ditolak.');
+          return;
+        }
+
+        await persistOrdersDeletion(filtered);
+        showToast('🗑️ Bekas Transaksi Dihapus', `${deletedCount} transaksi berhasil dihapus.`);
+      } catch (err) {
+        console.error('Delete transactions error:', err);
+        showToast('❌ Gagal Menghapus', err?.message || 'Tidak dapat menghapus transaksi.', true);
+      }
+    }
+
+    function clearMyLocalOrderHistory() {
+      try {
+        localStorage.removeItem(MY_ORDERS_KEY);
+      } catch (_) {}
+      renderMyOrders();
+      showToast('🧹 Riwayat Dibersihkan', 'Daftar riwayat pesanan di perangkat ini telah dibersihkan.');
+    }
+
+    function extractProductPhotoSrc(product) {
+      if (!product || typeof product !== 'object') return '';
+      const candidates = [
+        product.imageDataUrl,
+        product.photoDataUrl,
+        product.photoUrl,
+        product.imageUrl,
+        product.thumbnailUrl,
+        product.photo,
+        product.image,
+        product.img,
+        product.thumbnail,
+        product.thumb,
+        product.pic,
+        product.picture,
+        product.avatar,
+        product.url,
+        Array.isArray(product.photos) ? product.photos[0] : '',
+        Array.isArray(product.images) ? product.images[0] : '',
+        product.photo && typeof product.photo === 'object' ? (product.photo.url || product.photo.dataUrl || product.photo.src) : '',
+        product.image && typeof product.image === 'object' ? (product.image.url || product.image.dataUrl || product.image.src) : ''
+      ];
+
+      for (const raw of candidates) {
+        if (!raw || typeof raw !== 'string') continue;
+        const val = raw.trim();
+        if (!val) continue;
+        if (val.startsWith('data:image/') || val.startsWith('http://') || val.startsWith('https://') || val.startsWith('blob:') || val.startsWith('/')) {
+          return val;
+        }
+        if (/^[A-Za-z0-9+/=]{120,}$/.test(val.replace(/\s+/g, ''))) {
+          return 'data:image/jpeg;base64,' + val.replace(/\s+/g, '');
+        }
+      }
+      return '';
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 480, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('File bukan gambar'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (_) {
+              resolve(String(reader.result || ''));
+            }
+          };
+          img.onerror = () => resolve(String(reader.result || ''));
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playAddCartSound() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (_) {}
+    }
+
+    function playStatusUpdateChime() {
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const notes = [587.33, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = ctx.currentTime + idx * 0.11;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.18, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        });
+      } catch (_) {}
+    }
+
+    function showFloatingProductAdded(productName, qtyInCart) {
+      const banner = document.getElementById('floatingProductBanner');
+      const textEl = document.getElementById('floatingProductText');
+      if (!banner || !textEl) return;
+      textEl.textContent = `+1 ${productName} (Total: ${qtyInCart} di keranjang)`;
+      banner.classList.remove('hidden');
+      if (floatingProductTimer) clearTimeout(floatingProductTimer);
+      floatingProductTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2200);
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function normalizeWaNumber(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
+    function isPointsFeatureEnabled() {
+      const s = storePayload.settings || {};
+      if (typeof s.pointsEnabled === 'boolean') return s.pointsEnabled;
+      if (typeof s.enablePoints === 'boolean') return s.enablePoints;
+      if (typeof sbConfig.pointsEnabled === 'boolean') return sbConfig.pointsEnabled;
+      return true;
+    }
+
+    function applyPointsFeatureVisibility() {
+      const enabled = isPointsFeatureEnabled();
+      const pointCheckBox = document.getElementById('pointCheckBox');
+      const memberPointBanner = document.getElementById('memberPointBanner');
+      const unregBox = document.getElementById('unregisteredPhoneNotice');
+      const completedBanner = document.getElementById('completedPointsNoticeBanner');
+      const ptsRowLabel = document.getElementById('cartPointsRowLabel');
+      const ptsEstEl = document.getElementById('cartEstimatedPointsText');
+      const hintEl = document.getElementById('phoneMemberHint');
+
+      if (!enabled) {
+        if (pointCheckBox) pointCheckBox.classList.add('hidden');
+        if (memberPointBanner) memberPointBanner.classList.add('hidden');
+        if (unregBox) unregBox.classList.add('hidden');
+        if (completedBanner) completedBanner.classList.add('hidden');
+        if (ptsRowLabel && ptsRowLabel.parentElement) ptsRowLabel.parentElement.classList.add('hidden');
+        if (ptsEstEl) ptsEstEl.textContent = '';
+        if (hintEl) hintEl.textContent = 'Fitur poin pelanggan sedang dinonaktifkan oleh admin.';
+      } else {
+        if (pointCheckBox) pointCheckBox.classList.remove('hidden');
+        if (ptsRowLabel && ptsRowLabel.parentElement) ptsRowLabel.parentElement.classList.remove('hidden');
+      }
+    }
+
+    function calculateEarnedPoints(totalAmount) {
+      if (!isPointsFeatureEnabled()) return 0;
+      const amount = Math.max(0, Number(totalAmount) || 0);
+      const step = Math.max(1000, Number(storePayload.settings?.pointStepAmount || storePayload.settings?.pointPerAmount || 10000));
+      const perStep = Math.max(1, Number(storePayload.settings?.pointsPerStep || 1));
+      return Math.floor(amount / step) * perStep;
+    }
+
+    function togglePointCheckBox() {
+      if (!isPointsFeatureEnabled()) return;
+      const bodyEl = document.getElementById('pointCheckBody');
+      const btnEl = document.getElementById('togglePointCheckBtn');
+      const badgeEl = document.getElementById('pointCheckSummaryBadge');
+      const phoneVal = (document.getElementById('checkPointPhoneInput')?.value || '').trim();
+      if (!bodyEl || !btnEl) return;
+      const isHidden = bodyEl.classList.contains('hidden');
+      if (isHidden) {
+        bodyEl.classList.remove('hidden');
+        btnEl.textContent = 'Minimize';
+        if (badgeEl) badgeEl.classList.add('hidden');
+      } else {
+        bodyEl.classList.add('hidden');
+        btnEl.textContent = 'Buka';
+        if (badgeEl) {
+          const matched = phoneVal ? findRegisteredCustomerByPhone(phoneVal) : null;
+          if (matched) {
+            const pts = Number(matched.points ?? matched.point ?? matched.loyaltyPoints ?? 0);
+            badgeEl.textContent = `${pts} Poin`;
+            badgeEl.classList.remove('hidden');
+          } else if (phoneVal) {
+            badgeEl.textContent = phoneVal;
+            badgeEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+          }
+        }
+      }
+    }
+
+    function checkCustomerPointsByPhone(showAlertToast = false) {
+      if (!isPointsFeatureEnabled()) return;
+      const inputEl = document.getElementById('checkPointPhoneInput');
+      const resultEl = document.getElementById('checkPointResult');
+      const badgeEl = document.getElementById('pointCheckSummaryBadge');
+      if (!inputEl || !resultEl) return;
+
+      const rawPhone = inputEl.value.trim();
+      if (!rawPhone) {
+        resultEl.classList.add('hidden');
+        if (badgeEl) badgeEl.classList.add('hidden');
+        if (showAlertToast) {
+          showToast('⚠️ No. Telepon Kosong', 'Masukkan nomor telepon / WhatsApp untuk mengecek poin.', true);
+        }
+        return;
+      }
+
+      const matched = findRegisteredCustomerByPhone(rawPhone);
+      resultEl.classList.remove('hidden');
+
+      if (matched) {
+        const custName = String(matched.name || matched.customerName || matched.fullName || 'Pelanggan').trim();
+        const currentPts = Number(matched.points ?? matched.point ?? matched.loyaltyPoints ?? 0);
+
+        resultEl.className = 'rounded-xl p-2.5 text-[11px] font-bold border border-emerald-500/40 bg-emerald-500/10 text-emerald-900 space-y-1';
+        resultEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span>✅ Member: <b>${escapeHtml(custName)}</b></span>
+            <span class="px-2.5 py-0.5 rounded-full btn-accent font-mono-code font-black text-[11px]">${currentPts} Poin</span>
+          </div>
+          <div class="text-[10px] font-semibold text-[var(--text-secondary)]">Poin aktif siap ditukarkan di kasir.</div>
+        `;
+        if (badgeEl && document.getElementById('pointCheckBody')?.classList.contains('hidden')) {
+          badgeEl.textContent = `${currentPts} Poin`;
+          badgeEl.classList.remove('hidden');
+        }
+        if (showAlertToast) {
+          showToast('⭐ Poin Ditemukan', `${custName} memiliki ${currentPts} poin.`);
+        }
+      } else {
+        const cartTotal = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+        const shoppingPts = calculateEarnedPoints(cartTotal);
+        resultEl.className = 'rounded-xl p-2.5 text-[11px] font-bold border border-amber-500/40 bg-amber-500/10 text-amber-900 space-y-1';
+        resultEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span>⚠️ No. <b>${escapeHtml(rawPhone)}</b> belum terdaftar</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-950 font-mono-code font-black text-[10px]">+${shoppingPts} Poin</span>
+          </div>
+          <div class="text-[10px] leading-relaxed">${escapeHtml(UNREGISTERED_POINT_MSG)}</div>
+        `;
+        if (badgeEl && document.getElementById('pointCheckBody')?.classList.contains('hidden')) {
+          badgeEl.textContent = `+${shoppingPts} Poin`;
+          badgeEl.classList.remove('hidden');
+        }
+        if (showAlertToast) {
+          showToast('ℹ️ Belum Terdaftar', `Poin belanja saat ini: +${shoppingPts} poin. ${UNREGISTERED_POINT_MSG}`, true);
+        }
+      }
+    }
+
+    function findRegisteredCustomerByPhone(phone) {
+      const target = normalizeWaNumber(phone);
+      if (!target) return null;
+      const list = Array.isArray(storePayload.customers) ? storePayload.customers : [];
+      return list.find(c => {
+        const cPhone = normalizeWaNumber(c.phone || c.wa || c.hp || c.mobile || c.tel || '');
+        return cPhone && cPhone === target;
+      }) || null;
+    }
+
+    function showCompletedPointsNotice(orderId, customerName, earnedPoints, totalPoints, isMemberRegistered = true) {
+      if (!isPointsFeatureEnabled()) return;
+      const banner = document.getElementById('completedPointsNoticeBanner');
+      const titleEl = document.getElementById('completedNoticeTitle');
+      const descEl = document.getElementById('completedNoticeDesc');
+      if (!banner || !descEl) return;
+
+      if (!isMemberRegistered) {
+        if (titleEl) titleEl.textContent = `✅ Pesanan ${orderId} Selesai`;
+        descEl.textContent = `Terima kasih ${customerName || 'Pelanggan'}. ${UNREGISTERED_POINT_MSG}`;
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const ptsText = Number(earnedPoints || 0) > 0
+        ? `Poin bertambah +${Number(earnedPoints)} poin${Number.isFinite(Number(totalPoints)) ? ` (Total poin: ${Number(totalPoints)} poin)` : ''}.`
+        : 'Pesanan telah dinyatakan selesai oleh kasir.';
+
+      if (titleEl) titleEl.textContent = `🎉 Pesanan ${orderId} Selesai & Poin Bertambah!`;
+      descEl.textContent = `Terima kasih ${customerName || 'Pelanggan'}. ${ptsText}`;
+      banner.classList.remove('hidden');
+    }
+
+    function dismissCompletedNotice() {
+      const banner = document.getElementById('completedPointsNoticeBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function syncMemberLookupByPhone() {
+      applyPointsFeatureVisibility();
+      if (!isPointsFeatureEnabled()) return;
+
+      const phoneInput = document.getElementById('custWaInput');
+      const nameInput = document.getElementById('custNameInput');
+      const banner = document.getElementById('memberPointBanner');
+      const unregBox = document.getElementById('unregisteredPhoneNotice');
+      const unregDesc = document.getElementById('unregisteredPhoneDesc');
+      const detailEl = document.getElementById('memberPointDetail');
+      const badgeEl = document.getElementById('memberPointBadge');
+      const hintEl = document.getElementById('phoneMemberHint');
+      const ptsEstEl = document.getElementById('cartEstimatedPointsText');
+      const checkPhoneInput = document.getElementById('checkPointPhoneInput');
+
+      const rawPhone = (phoneInput?.value || '').trim();
+      if (checkPhoneInput && rawPhone && !checkPhoneInput.dataset.manualEdit) {
+        checkPhoneInput.value = rawPhone;
+      }
+      const matched = findRegisteredCustomerByPhone(rawPhone);
+      const typedName = (nameInput?.value || '').trim();
+      const cartTotal = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+      const bonusPts = calculateEarnedPoints(cartTotal);
+
+      if (matched) {
+        const kasirName = String(matched.name || matched.customerName || matched.fullName || typedName || 'Pelanggan').trim();
+        const currentPts = Number(matched.points ?? matched.point ?? matched.loyaltyPoints ?? 0);
+
+        if (banner) banner.classList.remove('hidden');
+        if (unregBox) unregBox.classList.add('hidden');
+        if (detailEl) {
+          const nameDiffNote = typedName && typedName.toLowerCase() !== kasirName.toLowerCase()
+            ? ` (Nama di kasir: "${kasirName}" akan dipakai otomatis)`
+            : ` (${kasirName})`;
+          detailEl.textContent = `No. HP cocok dengan data kasir${nameDiffNote}. Poin belanja pesanan ini: +${bonusPts} poin (masuk saat Selesai).`;
+        }
+        if (badgeEl) badgeEl.textContent = `${currentPts} Poin (Dapat: +${bonusPts})`;
+        if (hintEl) hintEl.textContent = `Member terdaftar: ${kasirName} • Poin saat ini: ${currentPts} • Poin belanja: +${bonusPts} poin`;
+        if (ptsEstEl) ptsEstEl.textContent = `+${bonusPts} Poin`;
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (ptsEstEl) ptsEstEl.textContent = `+${bonusPts} Poin (Belum terdaftar)`;
+
+        if (rawPhone.length >= 6) {
+          if (unregBox) unregBox.classList.remove('hidden');
+          if (unregDesc) unregDesc.textContent = `Poin belanja saat ini: +${bonusPts} poin. ${UNREGISTERED_POINT_MSG}`;
+          if (hintEl) hintEl.textContent = `Poin belanja: +${bonusPts} poin • ${UNREGISTERED_POINT_MSG}`;
+        } else {
+          if (unregBox) unregBox.classList.add('hidden');
+          if (hintEl) hintEl.textContent = `Poin belanja: +${bonusPts} poin • ${UNREGISTERED_POINT_MSG}`;
+        }
+      }
+
+      if (checkPhoneInput && checkPhoneInput.value.trim()) {
+        checkCustomerPointsByPhone(false);
+      }
+    }
+
+    function showToast(title, msg, isError = false) {
+      const box = document.getElementById('toastBanner');
+      const titleEl = document.getElementById('toastTitle');
+      const msgEl = document.getElementById('toastMessage');
+      if (!box || !titleEl || !msgEl) return;
+      msgEl.textContent = msg;
+      titleEl.textContent = title;
+      titleEl.className = isError ? 'text-[11px] font-black text-rose-600' : 'text-[11px] font-black text-emerald-600';
+      box.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 6000);
+    }
+
+    function hideToast() {
+      const box = document.getElementById('toastBanner');
+      if (box) box.classList.add('hidden');
+    }
+
+    function restoreBuyerProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BUYER_PROFILE_KEY) || '{}');
+        const nameEl = document.getElementById('custNameInput');
+        const waEl = document.getElementById('custWaInput');
+        if (nameEl && saved.name) nameEl.value = saved.name;
+        if (waEl && saved.wa) waEl.value = saved.wa;
+      } catch (_) {}
+      syncMemberLookupByPhone();
+    }
+
+    function saveBuyerProfile(name, wa) {
+      try {
+        localStorage.setItem(BUYER_PROFILE_KEY, JSON.stringify({ name: name || '', wa: wa || '' }));
+      } catch (_) {}
+    }
+
+    function applyQuickNote(text) {
+      const input = document.getElementById('custAddressInput');
+      if (!input) return;
+      input.value = text;
+      input.focus();
+    }
+
+    function openCustomerReceiptModal(orderId) {
+      const allOrders = extractAllOrdersFromPayload(storePayload);
+      const order = allOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      activeReceiptOrder = order;
+      const modal = document.getElementById('customerReceiptModal');
+      const metaEl = document.getElementById('receiptModalMeta');
+      const bodyEl = document.getElementById('receiptPaperContent');
+      if (!modal || !bodyEl) return;
+
+      const storeName = storePayload.settings?.storeName || 'Al-HAJJ_kasir.pro';
+      const storeAddr = storePayload.settings?.storeAddress || '';
+      const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
+      const itemsHtml = (order.items || []).map(i => `
+        <div class="flex justify-between items-start gap-2 py-1 border-b border-dashed border-[var(--border-subtle)]">
+          <div class="min-w-0">
+            <div class="font-extrabold">${escapeHtml(i.name)}</div>
+            <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(i.qty)} x ${formatRp(i.price)}</div>
+          </div>
+          <span class="font-mono-code font-black shrink-0">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span>
+        </div>`).join('');
+
+      const ptsActive = isPointsFeatureEnabled();
+      const isCompleted = String(order.status || '') === 'Selesai';
+      const isRejected = String(order.status || '') === 'Ditolak';
+      const matchedCust = findRegisteredCustomerByPhone(order.customerPhone || order.phone || '');
+      const isRegistered = Boolean(matchedCust || order.isRegisteredMember === true);
+      const earnedPts = ptsActive ? Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0)) : 0;
+      const liveCustPts = ptsActive && matchedCust ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0) : null;
+
+      const pointSummaryText = isRejected
+        ? '❌ Pesanan Ditolak (0 Poin)'
+        : !isRegistered
+          ? `⭐ Poin Belanja: +${earnedPts} Poin • Belum terdaftar (${UNREGISTERED_POINT_MSG})`
+          : isCompleted
+            ? `⭐ Poin Didapat: +${earnedPts} Poin`
+            : `⭐ Poin Didapat: +${earnedPts} Poin (Masuk saat Selesai)`;
+
+      if (metaEl) metaEl.textContent = `${order.id} • ${dateText}`;
+      bodyEl.innerHTML = `
+        <div class="text-center border-b border-dashed border-[var(--border-subtle)] pb-2">
+          <div class="text-sm font-black">${escapeHtml(storeName)}</div>
+          ${storeAddr ? `<div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(storeAddr)}</div>` : ''}
+          <div class="text-[11px] font-mono-code mt-0.5">No. Nota: <b>${escapeHtml(order.id)}</b> • Status: <b>${escapeHtml(order.status || 'Baru')}</b></div>
+        </div>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembeli:</span><span class="font-extrabold">${escapeHtml(order.customerName || '-')}</span></div>
+          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">No. HP/WA:</span><span class="font-mono-code font-bold">${escapeHtml(order.customerPhone || order.phone || '-')}</span></div>
+          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembayaran:</span><span class="font-bold">${escapeHtml(order.paymentMethod || 'COD')}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--text-secondary)] shrink-0">Catatan/Ambil:</span><span class="font-bold text-right">${escapeHtml(order.address || 'Ambil di Toko')}</span></div>
+        </div>
+        <div class="pt-1">${itemsHtml}</div>
+        <div class="flex justify-between items-center pt-1 text-sm font-black">
+          <span>TOTAL</span>
+          <span class="text-accent font-mono-code">${formatRp(order.total)}</span>
+        </div>
+        ${ptsActive ? `
+        <div class="app-card p-2.5 text-[11px] flex items-center justify-between gap-2">
+          <span class="font-bold ${isRejected ? 'text-rose-600' : (!isRegistered ? 'text-amber-800' : 'text-emerald-700')}">${pointSummaryText}</span>
+          ${isRegistered && liveCustPts !== null ? `<span class="font-mono-code font-black shrink-0">Total Poin: ${liveCustPts}</span>` : ''}
+        </div>` : ''}
+      `;
+
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeCustomerReceiptModal() {
+      const modal = document.getElementById('customerReceiptModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function buildReceiptPlainText(order) {
+      const storeName = storePayload.settings?.storeName || 'Al-HAJJ_kasir.pro';
+      const storeAddr = storePayload.settings?.storeAddress || '';
+      const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
+      const lines = [
+        '========================================',
+        storeName,
+        ...(storeAddr ? [storeAddr] : []),
+        '----------------------------------------',
+        `No. Nota   : ${order.id}`,
+        `Tanggal    : ${dateText}`,
+        `Status     : ${order.status || 'Baru'}`,
+        `Pembeli    : ${order.customerName || '-'}`,
+        `No. HP/WA  : ${order.customerPhone || order.phone || '-'}`,
+        `Pembayaran : ${order.paymentMethod || 'COD'}`,
+        `Catatan    : ${order.address || 'Ambil di Toko'}`,
+        '----------------------------------------',
+        'RINCIAN BARANG:'
+      ];
+
+      (order.items || []).forEach(i => {
+        const sub = Number(i.price || 0) * Number(i.qty || 1);
+        lines.push(`- ${i.name} (${i.qty} x ${formatRp(i.price)}) = ${formatRp(sub)}`);
+      });
+
+      const ptsActive = isPointsFeatureEnabled();
+      const isCompleted = String(order.status || '') === 'Selesai';
+      const isRejected = String(order.status || '') === 'Ditolak';
+      const matchedCust = findRegisteredCustomerByPhone(order.customerPhone || order.phone || '');
+      const isRegistered = Boolean(matchedCust || order.isRegisteredMember === true);
+      const earnedPts = (!ptsActive || isRejected) ? 0 : Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0));
+      lines.push('----------------------------------------');
+      lines.push(`TOTAL BAYAR: ${formatRp(order.total)}`);
+      if (ptsActive) {
+        lines.push(
+          isRejected
+            ? 'POIN DIDAPAT: 0 Poin (Ditolak)'
+            : !isRegistered
+              ? `POIN BELANJA: +${earnedPts} Poin (Belum terdaftar. ${UNREGISTERED_POINT_MSG})`
+              : `POIN DIDAPAT: +${earnedPts} Poin (${isCompleted ? 'Sudah Masuk' : 'Masuk saat Selesai'})`
+        );
+        if (isRegistered && matchedCust) {
+          lines.push(`TOTAL POIN : ${Number(matchedCust.points ?? matchedCust.point ?? 0)} Poin`);
+        }
+      }
+      lines.push('========================================');
+      lines.push('Terima kasih telah berbelanja!');
+      return lines.join('\n');
+    }
+
+    function downloadCustomerReceiptTxt() {
+      if (!activeReceiptOrder) return;
+      const text = buildReceiptPlainText(activeReceiptOrder);
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Nota-${activeReceiptOrder.id}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 Nota Disimpan', `File Nota-${activeReceiptOrder.id}.txt berhasil diunduh.`);
+    }
+
+    function printCustomerReceipt() {
+      if (!activeReceiptOrder) return;
+      const bodyHtml = document.getElementById('receiptPaperContent')?.innerHTML || '';
+      const win = window.open('', '_blank', 'width=420,height=640');
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>Nota ${escapeHtml(activeReceiptOrder.id)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 16px; color: #111; font-size: 13px; }
+            .flex { display: flex; justify-content: space-between; gap: 8px; }
+            .text-center { text-align: center; }
+            .font-bold, .font-extrabold, .font-black { font-weight: 700; }
+            .py-1 { padding: 4px 0; }
+            .pt-1, .pt-2 { padding-top: 8px; }
+            .pb-2 { padding-bottom: 8px; }
+            .border-b { border-bottom: 1px dashed #aaa; }
+          </style>
+        </head>
+        <body>${bodyHtml}</body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => {
+        win.print();
+      }, 150);
+    }
+
+    function getActiveAdminPin() {
+      return String(storePayload.settings?.adminPin || sbConfig.adminPin || DEFAULT_ADMIN_PIN).trim();
+    }
+
+    function openAdminGate(ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      const modal = document.getElementById('adminPinModal');
+      const input = document.getElementById('adminPinInput');
+      if (!modal) return;
+      if (input) input.value = '';
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+      setTimeout(() => {
+        if (input) input.focus();
+      }, 60);
+    }
+
+    function closeAdminPinModal() {
+      const modal = document.getElementById('adminPinModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function verifyAdminPin(e) {
+      if (e) e.preventDefault();
+      const inputEl = document.getElementById('adminPinInput');
+      const entered = (inputEl ? inputEl.value : '').trim();
+      if (entered !== getActiveAdminPin()) {
+        showToast('❌ PIN Salah', 'Hanya Admin Kasir yang dapat membuka pengaturan ini.', true);
+        return;
+      }
+      closeAdminPinModal();
+      populateAdminConfigForm();
+      renderAdminTransactionsManager();
+      updateAdminHoursPreview();
+      const cfgModal = document.getElementById('configModal');
+      if (cfgModal) {
+        cfgModal.classList.remove('hidden');
+        cfgModal.style.display = 'flex';
+      }
+    }
+
+    function closeConfigDrawer() {
+      const cfgModal = document.getElementById('configModal');
+      if (!cfgModal) return;
+      cfgModal.classList.add('hidden');
+      cfgModal.style.display = 'none';
+    }
+
+    window.openAdminGate = openAdminGate;
+    window.closeAdminPinModal = closeAdminPinModal;
+    window.verifyAdminPin = verifyAdminPin;
+    window.closeConfigDrawer = closeConfigDrawer;
+    window.applyPresetBackground = applyPresetBackground;
+    window.handleLogoUpload = handleLogoUpload;
+    window.resetAdminLogo = resetAdminLogo;
+    window.handleBgUpload = handleBgUpload;
+    window.clearCustomBgImage = clearCustomBgImage;
+    window.toggleDeliveryDetails = toggleDeliveryDetails;
+    window.applyQuickNote = applyQuickNote;
+    window.openCustomerReceiptModal = openCustomerReceiptModal;
+    window.closeCustomerReceiptModal = closeCustomerReceiptModal;
+    window.downloadCustomerReceiptTxt = downloadCustomerReceiptTxt;
+    window.printCustomerReceipt = printCustomerReceipt;
+    window.syncMemberLookupByPhone = syncMemberLookupByPhone;
+    window.checkCustomerPointsByPhone = checkCustomerPointsByPhone;
+    window.togglePointCheckBox = togglePointCheckBox;
+    window.dismissCompletedNotice = dismissCompletedNotice;
+    window.updateAdminHoursPreview = updateAdminHoursPreview;
+    window.deleteSingleTransaction = deleteSingleTransaction;
+    window.deleteFinishedTransactions = deleteFinishedTransactions;
+    window.clearMyLocalOrderHistory = clearMyLocalOrderHistory;
+    window.switchMobileSplitTab = switchMobileSplitTab;
+    window.switchRightPanelSubTab = switchRightPanelSubTab;
+    window.downloadDynamicQrisImage = downloadDynamicQrisImage;
+    window.copyDynamicQrisPayload = copyDynamicQrisPayload;
+
+    function toggleDeliveryDetails() {
+      const panel = document.getElementById('deliveryExtraPanel');
+      const btn = document.getElementById('toggleDeliveryBtn');
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        if (btn) btn.textContent = '▾ Sembunyikan GPS';
+      } else {
+        panel.classList.add('hidden');
+        if (btn) btn.textContent = '▸ Opsi GPS';
+      }
+    }
+
+    function initConfiguration() {
+      const params = new URLSearchParams(window.location.search);
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}'); } catch (_) {}
+
+      sbConfig = {
+        ...sbConfig,
+        ...saved,
+        url: (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+        anonKey: (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim(),
+        storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim()
+      };
+
+      storePayload.settings = {
+        ...storePayload.settings,
+        ...(saved.openTime ? { openTime: saved.openTime } : {}),
+        ...(saved.closeTime ? { closeTime: saved.closeTime } : {}),
+        ...(saved.storeOpenMode ? { storeOpenMode: saved.storeOpenMode } : {}),
+        ...(saved.closedMessage ? { closedMessage: saved.closedMessage } : {}),
+        ...(saved.storeWaNumber ? { storePhone: saved.storeWaNumber } : {}),
+        ...(saved.storeNote ? { storeNote: saved.storeNote } : {}),
+        ...(saved.storeGpsUrl ? { storeGpsUrl: saved.storeGpsUrl } : {}),
+        ...(saved.qrisMerchant ? { qrisMerchant: saved.qrisMerchant } : {}),
+        ...(saved.qrisPayload ? { qrisPayload: saved.qrisPayload } : {}),
+        ...(saved.qrisImageDataUrl ? { qrisImageDataUrl: saved.qrisImageDataUrl } : {}),
+        ...(saved.logoDataUrl ? { appLogoDataUrl: saved.logoDataUrl } : {}),
+        ...(saved.bgPreset ? { bgPreset: saved.bgPreset } : {}),
+        ...(saved.bgImageDataUrl ? { bgImageDataUrl: saved.bgImageDataUrl } : {}),
+        ...(typeof saved.pointsEnabled === 'boolean' ? { pointsEnabled: saved.pointsEnabled } : {})
+      };
+
+      if (params.get('store_name')) storePayload.settings.storeName = params.get('store_name').trim();
+      if (params.get('store_addr')) storePayload.settings.storeAddress = params.get('store_addr').trim();
+      if (params.get('store_wa')) sbConfig.storeWaNumber = params.get('store_wa').trim();
+      if (params.get('store_gps')) sbConfig.storeGpsUrl = params.get('store_gps').trim();
+      if (params.get('store_note')) sbConfig.storeNote = params.get('store_note').trim();
+      if (params.get('open_time')) sbConfig.openTime = params.get('open_time').trim();
+      if (params.get('close_time')) sbConfig.closeTime = params.get('close_time').trim();
+      if (params.get('open_mode')) sbConfig.storeOpenMode = params.get('open_mode').trim();
+      if (params.get('admin_pin')) sbConfig.adminPin = params.get('admin_pin').trim();
+      if (params.get('qris_payload')) sbConfig.qrisPayload = params.get('qris_payload').trim();
+      if (params.get('bg') && BG_PRESETS[params.get('bg').trim()]) sbConfig.bgPreset = params.get('bg').trim();
+      if (params.get('logo') && /^data:image\//i.test(params.get('logo').trim())) {
+        sbConfig.logoDataUrl = params.get('logo').trim();
+      }
+      if (params.get('bg_img') && /^data:image\//i.test(params.get('bg_img').trim())) {
+        sbConfig.bgImageDataUrl = params.get('bg_img').trim();
+      }
+      if (params.get('points') === '0' || params.get('points') === 'off' || params.get('points') === 'false') {
+        sbConfig.pointsEnabled = false;
+      } else if (params.get('points') === '1' || params.get('points') === 'on' || params.get('points') === 'true') {
+        sbConfig.pointsEnabled = true;
+      }
+
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      applyStoreBranding();
+      applyThemeAppearance();
+      applyPointsFeatureVisibility();
+      applyStoreHoursState();
+      updateDynamicQrisDisplay();
+    }
+
+    function populateAdminConfigForm() {
+      const s = storePayload.settings || {};
+      const hours = getStoreHoursConfig();
+      document.getElementById('cfgOpenTime').value = hours.openTime;
+      document.getElementById('cfgCloseTime').value = hours.closeTime;
+      document.getElementById('cfgStoreOpenMode').value = hours.mode;
+      document.getElementById('cfgClosedMessage').value = hours.closedMessage;
+
+      document.getElementById('cfgSbUrl').value = sbConfig.url || '';
+      document.getElementById('cfgSbKey').value = sbConfig.anonKey || '';
+      document.getElementById('cfgStoreKey').value = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      document.getElementById('cfgAdminPin').value = getActiveAdminPin();
+      document.getElementById('cfgStoreName').value = s.storeName || '';
+      document.getElementById('cfgStoreWa').value = s.storePhone || sbConfig.storeWaNumber || '';
+      document.getElementById('cfgStoreAddr').value = s.storeAddress || '';
+      document.getElementById('cfgStoreNote').value = s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter || '';
+      document.getElementById('cfgStoreGps').value = s.storeGpsUrl || sbConfig.storeGpsUrl || '';
+      document.getElementById('cfgQrisName').value = s.qrisMerchant || sbConfig.qrisMerchant || s.storeName || '';
+      document.getElementById('cfgQrisPayload').value = s.qrisPayload || sbConfig.qrisPayload || '';
+
+      const ptsEnabled = isPointsFeatureEnabled();
+      const ptsChk = document.getElementById('cfgPointsEnabled');
+      const ptsLbl = document.getElementById('cfgPointsEnabledLabel');
+      if (ptsChk) ptsChk.checked = ptsEnabled;
+      if (ptsLbl) {
+        ptsLbl.textContent = ptsEnabled ? 'ON' : 'OFF';
+        ptsLbl.className = ptsEnabled ? 'font-black text-emerald-700' : 'font-black text-rose-600';
+      }
+
+      tempUploadedQrisDataUrl = s.qrisImageDataUrl || sbConfig.qrisImageDataUrl || '';
+      const qrisWrap = document.getElementById('cfgQrisPreviewWrap');
+      const qrisImg = document.getElementById('cfgQrisPreviewImg');
+      if (tempUploadedQrisDataUrl) {
+        qrisImg.src = tempUploadedQrisDataUrl;
+        qrisWrap.classList.remove('hidden');
+      } else {
+        qrisWrap.classList.add('hidden');
+      }
+
+      tempUploadedLogoDataUrl = s.appLogoDataUrl || sbConfig.logoDataUrl || '';
+      renderAdminLogoPreview(tempUploadedLogoDataUrl);
+
+      tempBgPreset = s.bgPreset || sbConfig.bgPreset || 'pastel-rose';
+      tempUploadedBgDataUrl = s.bgImageDataUrl || sbConfig.bgImageDataUrl || '';
+      renderAdminBgPreview(tempUploadedBgDataUrl);
+    }
+
+    function renderAdminLogoPreview(dataUrl) {
+      const box = document.getElementById('cfgLogoPreviewBox');
+      if (!box) return;
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" alt="Logo Preview" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = '🏪';
+      }
+    }
+
+    function renderAdminBgPreview(dataUrl) {
+      const wrap = document.getElementById('cfgBgPreviewWrap');
+      const img = document.getElementById('cfgBgPreviewImg');
+      if (!wrap || !img) return;
+      if (dataUrl) {
+        img.src = dataUrl;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    async function applyPresetBackground(presetKey) {
+      if (!BG_PRESETS[presetKey]) return;
+      tempBgPreset = presetKey;
+      tempUploadedBgDataUrl = '';
+      sbConfig.bgPreset = presetKey;
+      sbConfig.bgImageDataUrl = '';
+      storePayload.settings = {
+        ...storePayload.settings,
+        bgPreset: presetKey,
+        bgImageDataUrl: ''
+      };
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      renderAdminBgPreview('');
+      applyThemeAppearance(presetKey, '');
+      try {
+        await persistSettingsToSupabase({ bgPreset: presetKey, bgImageDataUrl: '' }, false);
+        showToast('🎨 Background Tersinkron Cloud', `Tema "${presetKey}" diterapkan untuk semua perangkat.`);
+      } catch (_) {
+        showToast('🎨 Background & Warna Kolom Diubah', `Tema "${presetKey}" diterapkan.`);
+      }
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 220, 0.78).then((compressedUrl) => {
+        tempUploadedLogoDataUrl = compressedUrl;
+        renderAdminLogoPreview(tempUploadedLogoDataUrl);
+      });
+    }
+
+    function resetAdminLogo() {
+      tempUploadedLogoDataUrl = '';
+      const fileInput = document.getElementById('cfgLogoFile');
+      if (fileInput) fileInput.value = '';
+      renderAdminLogoPreview('');
+    }
+
+    function handleBgUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 960, 0.68).then((compressedUrl) => {
+        tempUploadedBgDataUrl = compressedUrl;
+        sbConfig.bgImageDataUrl = compressedUrl;
+        storePayload.settings = { ...storePayload.settings, bgImageDataUrl: compressedUrl };
+        try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+        renderAdminBgPreview(tempUploadedBgDataUrl);
+        applyThemeAppearance(tempBgPreset, tempUploadedBgDataUrl);
+      });
+    }
+
+    function clearCustomBgImage() {
+      tempUploadedBgDataUrl = '';
+      sbConfig.bgImageDataUrl = '';
+      storePayload.settings = { ...storePayload.settings, bgImageDataUrl: '' };
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      const fileInput = document.getElementById('cfgBgFile');
+      if (fileInput) fileInput.value = '';
+      renderAdminBgPreview('');
+      applyThemeAppearance(tempBgPreset, '');
+    }
+
+    function applyThemeAppearance(overridePreset = null, overrideBgUrl = null) {
+      const s = storePayload.settings || {};
+      const presetKey = overridePreset || s.bgPreset || sbConfig.bgPreset || 'pastel-rose';
+      const bgImgUrl = overrideBgUrl !== null ? overrideBgUrl : (s.bgImageDataUrl || sbConfig.bgImageDataUrl || '');
+      const preset = BG_PRESETS[presetKey] || BG_PRESETS['pastel-rose'];
+
+      const root = document.documentElement;
+      root.dataset.theme = presetKey;
+      root.style.setProperty('--bg-app', preset.bgApp);
+      root.style.setProperty('--bg-surface', preset.bgSurface);
+      root.style.setProperty('--bg-elevated', preset.bgElevated);
+      root.style.setProperty('--bg-input', preset.bgInput);
+      root.style.setProperty('--text-primary', preset.textPrimary);
+      root.style.setProperty('--text-secondary', preset.textSecondary);
+      root.style.setProperty('--text-muted', preset.textMuted);
+      root.style.setProperty('--border-subtle', preset.borderSubtle);
+
+      if (bgImgUrl) {
+        const veil = preset.dark ? 'rgba(15,23,42,0.72)' : 'rgba(255,255,255,0.72)';
+        root.style.setProperty(
+          '--bg-app-gradient',
+          `linear-gradient(${veil}, ${veil}), url("${bgImgUrl}")`
+        );
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+      } else {
+        root.style.setProperty('--bg-app-gradient', preset.gradient);
+        document.body.style.backgroundSize = '';
+        document.body.style.backgroundPosition = '';
+      }
+    }
+
+    function handleQrisUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 600, 0.8).then((compressedUrl) => {
+        tempUploadedQrisDataUrl = compressedUrl;
+        document.getElementById('cfgQrisPreviewImg').src = tempUploadedQrisDataUrl;
+        document.getElementById('cfgQrisPreviewWrap').classList.remove('hidden');
+      });
+    }
+
+    function captureStoreGpsLocation() {
+      if (!navigator.geolocation) {
+        showToast('⚠️ GPS Tidak Didukung', 'Perangkat tidak mendukung geolokasi.', true);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          document.getElementById('cfgStoreGps').value = `https://www.google.com/maps?q=${lat},${lng}`;
+          showToast('📍 Lokasi GPS Toko Diambil', `${lat}, ${lng}`);
+        },
+        (err) => {
+          showToast('❌ Gagal Ambil GPS', err.message || 'Aktifkan izin lokasi', true);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function saveManualSupabaseConfig() {
+      const openTime = document.getElementById('cfgOpenTime')?.value || '07:00';
+      const closeTime = document.getElementById('cfgCloseTime')?.value || '21:00';
+      const storeOpenMode = document.getElementById('cfgStoreOpenMode')?.value || 'auto';
+      const closedMessage = (document.getElementById('cfgClosedMessage')?.value || 'Maaf, toko sedang tutup. Silakan order kembali saat jam buka.').trim();
+
+      const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('cfgSbKey').value.trim();
+      const storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
+      const adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
+      const storeName = document.getElementById('cfgStoreName').value.trim();
+      const storeWa = document.getElementById('cfgStoreWa').value.trim();
+      const storeAddr = document.getElementById('cfgStoreAddr').value.trim();
+      const storeNote = document.getElementById('cfgStoreNote').value.trim();
+      const storeGps = document.getElementById('cfgStoreGps').value.trim();
+      const qrisMerchant = document.getElementById('cfgQrisName').value.trim();
+      const qrisPayload = document.getElementById('cfgQrisPayload').value.trim();
+      const pointsEnabled = Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true);
+
+      if (!url || !anonKey) {
+        showToast('⚠️ Data Belum Lengkap', 'Isi URL dan Anon Key Supabase terlebih dahulu.', true);
+        return;
+      }
+
+      const saveBtn = document.getElementById('saveAdminConfigBtn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '⏳ Menyimpan ke Cloud...';
+      }
+
+      sbConfig = {
+        ...sbConfig,
+        url,
+        anonKey,
+        storeKey,
+        adminPin,
+        openTime,
+        closeTime,
+        storeOpenMode,
+        closedMessage,
+        storeWaNumber: storeWa,
+        storeNote,
+        storeGpsUrl: storeGps,
+        qrisMerchant,
+        qrisPayload,
+        qrisImageDataUrl: tempUploadedQrisDataUrl,
+        logoDataUrl: tempUploadedLogoDataUrl,
+        bgPreset: tempBgPreset,
+        bgImageDataUrl: tempUploadedBgDataUrl,
+        pointsEnabled
+      };
+
+      const settingsToSync = {
+        ...storePayload.settings,
+        ...(storeName ? { storeName } : {}),
+        storeAddress: storeAddr,
+        storePhone: storeWa,
+        storeWaNumber: storeWa,
+        openTime,
+        closeTime,
+        storeOpenMode,
+        closedMessage,
+        storeNote,
+        storeGpsUrl: storeGps,
+        qrisMerchant,
+        qrisPayload,
+        qrisImageDataUrl: tempUploadedQrisDataUrl,
+        appLogoDataUrl: tempUploadedLogoDataUrl,
+        bgPreset: tempBgPreset,
+        bgImageDataUrl: tempUploadedBgDataUrl,
+        adminPin,
+        pointsEnabled
+      };
+
+      storePayload.settings = settingsToSync;
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      supabaseClient = null;
+
+      try {
+        await persistSettingsToSupabase(settingsToSync, true);
+        closeConfigDrawer();
+        applyStoreBranding();
+        applyThemeAppearance();
+        applyPointsFeatureVisibility();
+        applyStoreHoursState();
+        updateDynamicQrisDisplay();
+        showToast('☁️ Pengaturan Tersimpan Global', 'Setting & QRIS Dinamis disimpan ke Supabase untuk semua perangkat!');
+        await loadStoreDataFromSupabase(false);
+      } catch (err) {
+        console.error('Gagal menyimpan pengaturan ke cloud:', err);
+        closeConfigDrawer();
+        applyStoreBranding();
+        applyThemeAppearance();
+        applyPointsFeatureVisibility();
+        applyStoreHoursState();
+        updateDynamicQrisDisplay();
+        showToast('⚠️ Tersimpan Lokal (Cloud Gagal)', err?.message || 'Periksa izin UPDATE/INSERT Supabase agar tersinkron ke semua HP.', true);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '💾 Simpan ke Cloud (Semua Perangkat)';
+        }
+      }
+    }
+
+    function applyStoreBranding() {
+      const s = storePayload.settings || {};
+      const name = s.storeName || 'Al-HAJJ_kasir.pro';
+      document.title = `Order Online — ${name}`;
+      document.getElementById('storeNameHeading').textContent = name;
+      document.getElementById('storeSubHeading').textContent = s.storeTagline || 'Katalog Order Online & Pembayaran QRIS Dinamis';
+
+      const logoUrl = s.appLogoDataUrl || sbConfig.logoDataUrl || '';
+      if (logoUrl) {
+        document.getElementById('storeLogoWrap').innerHTML = `<img src="${logoUrl}" alt="Logo Toko" class="w-full h-full object-cover" />`;
+      } else {
+        document.getElementById('storeLogoWrap').innerHTML = `
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      const addrText = s.storeAddress || 'Alamat toko belum diatur oleh admin.';
+      document.getElementById('storeAddressDisplay').textContent = addrText;
+
+      const noteText = s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter || 'Selamat berbelanja! Ketuk foto produk di tab kiri untuk menambahkan ke keranjang.';
+      document.getElementById('storeNoteDisplay').textContent = noteText;
+
+      const gpsUrl = s.storeGpsUrl || sbConfig.storeGpsUrl || (s.storeAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.storeAddress)}` : '');
+      const gpsBtn = document.getElementById('storeGpsLinkBtn');
+      const gpsCoordEl = document.getElementById('storeGpsCoordText');
+      if (gpsUrl) {
+        gpsBtn.href = gpsUrl;
+        gpsBtn.classList.remove('opacity-50', 'pointer-events-none');
+        gpsCoordEl.textContent = gpsUrl.includes('q=') ? `Koordinat: ${gpsUrl.split('q=')[1]}` : 'Tersedia tautan peta lokasi toko';
+      } else {
+        gpsBtn.href = '#';
+        gpsBtn.classList.add('opacity-50', 'pointer-events-none');
+        gpsCoordEl.textContent = '';
+      }
+
+      const waNum = normalizeWaNumber(s.storePhone || s.storeWaNumber || sbConfig.storeWaNumber || '');
+      const waBtn = document.getElementById('storeDirectWaBtn');
+      if (waNum) {
+        const defaultMsg = encodeURIComponent(`Halo ${name}, saya ingin bertanya mengenai pesanan di katalog online.`);
+        waBtn.href = `https://wa.me/${waNum}?text=${defaultMsg}`;
+        waBtn.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        waBtn.href = '#';
+        waBtn.classList.add('opacity-50', 'pointer-events-none');
+      }
+
+      updateDynamicQrisDisplay();
+    }
+
+    function getClient() {
+      if (!sbConfig.url || !sbConfig.anonKey || typeof window.supabase === 'undefined') return null;
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(sbConfig.url, sbConfig.anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+      }
+      return supabaseClient;
+    }
+
+    function setConnectionBadge(stateText, mode = 'warn') {
+      const badge = document.getElementById('cloudConnBadge');
+      if (!badge) return;
+      badge.textContent = stateText;
+      if (mode === 'ok') {
+        badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700';
+      } else if (mode === 'err') {
+        badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+      } else {
+        badge.className = 'hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700';
+      }
+    }
+
+    function getMyOrderIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem(MY_ORDERS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMyOrderId(orderId) {
+      if (!orderId) return;
+      const list = getMyOrderIds();
+      if (!list.includes(orderId)) {
+        list.unshift(orderId);
+        try { localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 20))); } catch (_) {}
+      }
+    }
+
+    async function reconcileCompletedOrderPoints(orders, customers, client, activeStoreKey, rawBasePayload) {
+      const currentOrders = Array.isArray(orders) ? [...orders] : [];
+      const currentCustomers = Array.isArray(customers) ? [...customers] : [];
+      if (!isPointsFeatureEnabled()) {
+        return { orders: currentOrders, customers: currentCustomers, mutated: false };
+      }
+      let mutated = false;
+
+      for (let idx = 0; idx < currentOrders.length; idx++) {
+        const ord = currentOrders[idx];
+        if (!ord || typeof ord !== 'object') continue;
+        const st = String(ord.status || '');
+        if (st !== 'Selesai') continue;
+        if (ord.pointsApplied === true) continue;
+
+        const earnedPts = Number(ord.pointsEarned ?? calculateEarnedPoints(ord.total || 0));
+        const normalizedWa = normalizeWaNumber(ord.customerPhone || ord.phone || ord.wa || '');
+        let finalPtsAfter = ord.customerPointsAfter ?? null;
+        let isMemberMatched = false;
+
+        if (normalizedWa) {
+          const cIdx = currentCustomers.findIndex(c => {
+            const cPhone = normalizeWaNumber(c.phone || c.wa || c.hp || c.mobile || c.tel || '');
+            return cPhone && cPhone === normalizedWa;
+          });
+          if (cIdx !== -1) {
+            isMemberMatched = true;
+            const cust = currentCustomers[cIdx];
+            const kasirName = String(cust.name || cust.customerName || cust.fullName || ord.customerName || 'Pelanggan').trim();
+            const prevPts = Number(cust.points ?? cust.point ?? cust.loyaltyPoints ?? 0);
+            const nextPts = prevPts + Math.max(0, earnedPts);
+            currentCustomers[cIdx] = {
+              ...cust,
+              name: kasirName,
+              points: nextPts,
+              point: nextPts,
+              lastOrderAt: new Date().toISOString()
+            };
+            finalPtsAfter = nextPts;
+            ord.customerName = kasirName;
+            ord.customer = kasirName;
+          }
+        }
+
+        currentOrders[idx] = {
+          ...ord,
+          isRegisteredMember: isMemberMatched,
+          pointsEarned: isMemberMatched ? earnedPts : 0,
+          customerPointsAfter: isMemberMatched ? finalPtsAfter : null,
+          pointsApplied: true,
+          pointsAppliedAt: new Date().toISOString()
+        };
+        mutated = true;
+      }
+
+      if (mutated && client) {
+        try {
+          const nextPayload = {
+            ...rawBasePayload,
+            customers: currentCustomers,
+            onlineOrders: currentOrders,
+            orders: Array.isArray(rawBasePayload.orders) ? currentOrders : rawBasePayload.orders
+          };
+          await client
+            .from('kasir_cloud_state')
+            .upsert({
+              store_key: activeStoreKey,
+              payload: nextPayload,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'store_key' });
+        } catch (err) {
+          console.warn('Gagal sinkronisasi poin pesanan selesai:', err);
+        }
+      }
+
+      return { orders: currentOrders, customers: currentCustomers, mutated };
+    }
+
+    function checkOrderStatusUpdates(orders) {
+      const myIds = getMyOrderIds();
+      if (!myIds.length) return;
+      const ptsActive = isPointsFeatureEnabled();
+      let changed = false;
+      orders.forEach(o => {
+        if (!o || !o.id || !myIds.includes(o.id)) return;
+        const prev = lastKnownOrderStatuses[o.id];
+        if (prev && prev !== o.status) {
+          changed = true;
+          if (o.status === 'Selesai') {
+            const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
+            const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
+            const earned = isRegistered ? Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0)) : 0;
+            const totalPts = matchedCust
+              ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0)
+              : o.customerPointsAfter;
+
+            if (ptsActive) {
+              showCompletedPointsNotice(o.id, o.customerName || 'Pelanggan', earned, totalPts, isRegistered);
+              if (isRegistered) {
+                showToast(
+                  '🎉 Pesanan Selesai & Poin Bertambah',
+                  `Pesanan ${o.id} sudah Selesai! +${earned} poin ditambahkan${Number.isFinite(Number(totalPts)) ? ` (Total: ${Number(totalPts)} poin)` : ''}.`
+                );
+              } else {
+                showToast(
+                  '✅ Pesanan Selesai',
+                  `Pesanan ${o.id} selesai. ${UNREGISTERED_POINT_MSG}`
+                );
+              }
+            } else {
+              showToast('✅ Pesanan Selesai', `Pesanan ${o.id} telah dinyatakan selesai oleh kasir.`);
+            }
+          } else if (o.status === 'Ditolak') {
+            showToast('❌ Pesanan Ditolak', ptsActive ? `Pesanan ${o.id} ditolak oleh kasir (poin tidak ditambahkan).` : `Pesanan ${o.id} ditolak oleh kasir.`, true);
+          } else {
+            showToast('🔔 Status Pesanan Diperbarui', `Pesanan ${o.id} kini berstatus: ${o.status}`);
+          }
+        }
+        lastKnownOrderStatuses[o.id] = o.status;
+      });
+      if (changed) playStatusUpdateChime();
+    }
+
+    function renderMyOrders() {
+      const section = document.getElementById('myOrdersSection');
+      const container = document.getElementById('myOrdersList');
+      const pill = document.getElementById('rightOrdersCountPill');
+      if (!section || !container) return;
+
+      const myIds = getMyOrderIds();
+      const allOrders = extractAllOrdersFromPayload(storePayload);
+      const mine = allOrders.filter(o => myIds.includes(o.id));
+
+      if (pill) {
+        if (mine.length > 0) {
+          pill.textContent = String(mine.length);
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+
+      if (!mine.length) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      const steps = ['Baru', 'Diterima', 'Diproses', 'Selesai'];
+      const ptsActive = isPointsFeatureEnabled();
+
+      container.innerHTML = mine.map(o => {
+        const currentStepIdx = steps.indexOf(o.status);
+        const isCompleted = String(o.status || '') === 'Selesai';
+        const isRejected = String(o.status || '') === 'Ditolak';
+        const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
+        const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
+        const earnedPts = Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0));
+        const waNum = normalizeWaNumber(storePayload.settings?.storePhone || sbConfig.storeWaNumber || '');
+        const itemsText = (o.items || []).map(i => `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 1))})`).join('\n');
+        const waMessage = encodeURIComponent(
+          `Halo ${storePayload.settings?.storeName || 'Admin Toko'}, saya ingin konfirmasi pesanan:\n` +
+          `ID Pesanan: ${o.id}\n` +
+          `Nama: ${o.customerName}\n` +
+          `No. HP/WA: ${o.customerPhone || '-'}\n` +
+          `Status Saat Ini: ${o.status}\n` +
+          `Pembayaran: ${o.paymentMethod || '-'}\n` +
+          `Catatan/Ambil: ${o.address || 'Ambil di Toko'}\n` +
+          `Rincian:\n${itemsText}\n` +
+          `Total: ${formatRp(o.total)}`
+        );
+        const waHref = waNum ? `https://wa.me/${waNum}?text=${waMessage}` : '#';
+
+        const stepsHtml = steps.map((st, idx) => {
+          const active = currentStepIdx >= 0 && idx <= currentStepIdx;
+          return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${active ? 'step-dot-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]'}">${st}</span>`;
+        }).join('');
+
+        const pointNoticeBadge = !ptsActive
+          ? ''
+          : isRejected
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-700">0 Poin (Ditolak)</span>`
+            : !isRegistered
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">+${earnedPts} Poin Belanja</span>`
+              : isCompleted
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700">⭐ +${earnedPts} Poin Bertambah</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">⏳ +${earnedPts} Poin saat Selesai</span>`;
+
+        return `
+          <div class="app-elevated p-3 space-y-2 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-xs sm:text-sm font-mono-code truncate">${escapeHtml(o.id)}</div>
+                <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(o.customerName)} • ${escapeHtml(o.paymentMethod || '-')}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black btn-accent shrink-0">${escapeHtml(o.status || 'Baru')}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">${stepsHtml} ${pointNoticeBadge}</div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)]">
+              <span class="font-black text-xs sm:text-sm text-accent font-mono-code">${formatRp(o.total)}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openCustomerReceiptModal('${escapeHtml(o.id)}')"
+                  class="px-2.5 py-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[10px] font-extrabold cursor-pointer">
+                  🧾 Nota
+                </button>
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-extrabold ${waNum ? '' : 'opacity-50 pointer-events-none'}">
+                  💬 WA
+                </a>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCatalog() {
+      const products = Array.isArray(storePayload.products) ? storePayload.products : [];
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const isStoreOpen = evaluateStoreOpenState().isOpen;
+      const openCfg = getStoreHoursConfig();
+
+      const categories = ['Semua', ...new Set(products.map(p => (p.category || 'Umum').trim()).filter(Boolean))];
+      const pillsEl = document.getElementById('categoryPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = categories.map(cat => `
+          <button type="button" onclick="selectCategory('${escapeHtml(cat)}')"
+            class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 cursor-pointer ${cat === selectedCategory ? 'btn-accent' : 'app-elevated text-[var(--text-secondary)]'}">
+            ${escapeHtml(cat)}
+          </button>`).join('');
+      }
+
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === 'Semua' || (p.category || 'Umum') === selectedCategory;
+        const matchQuery = !query || String(p.name || '').toLowerCase().includes(query) || String(p.category || '').toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById('catalogGrid');
+      if (!grid) return;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Tidak ada produk yang cocok.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const stock = Number(p.stock ?? p.qty ?? 0);
+        const price = Number(p.price ?? p.sellPrice ?? 0);
+        const isOut = stock <= 0;
+        const isSealedClosed = !isStoreOpen;
+        const resolvedPhoto = extractProductPhotoSrc(p);
+        const fallbackImg = `https://placehold.co/400x300/f3f1fa/4b5563?text=${encodeURIComponent((p.name || 'Produk').slice(0, 14))}`;
+        const imgSrc = resolvedPhoto || fallbackImg;
+        const safeId = escapeHtml(String(p.id || p.name));
+
+        const photoClickAttr = isSealedClosed
+          ? ''
+          : `onclick="handlePhotoClick('${safeId}')"`;
+
+        const sealOverlayHtml = isSealedClosed
+          ? `<div class="absolute inset-0 bg-slate-950/65 backdrop-blur-[1px] flex flex-col items-center justify-center p-2 text-center select-none pointer-events-none">
+               <span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black tracking-wide shadow">🔒 SEGEL TUTUP</span>
+               <span class="text-[10px] font-extrabold text-white/95 mt-1">Buka ${escapeHtml(openCfg.openTime)}</span>
+             </div>`
+          : '';
+
+        const btnClass = isSealedClosed
+          ? 'bg-rose-500/20 text-rose-700 border border-rose-500/40 cursor-not-allowed pointer-events-none'
+          : isOut
+            ? 'bg-slate-300 text-slate-600 cursor-not-allowed'
+            : 'btn-accent cursor-pointer';
+
+        const btnLabel = isSealedClosed
+          ? '🔒 Tutup'
+          : isOut
+            ? 'Habis'
+            : '+ Tambah';
+
+        return `
+          <div class="app-elevated overflow-hidden flex flex-col justify-between text-xs ${isSealedClosed ? 'opacity-85 border-rose-500/35' : ''}">
+            <div ${photoClickAttr} class="${isSealedClosed ? 'cursor-not-allowed pointer-events-none' : 'product-photo-clickable cursor-pointer'} relative bg-white">
+              <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${fallbackImg}'" class="product-photo ${isSealedClosed ? 'grayscale-[45%]' : ''}" />
+              <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-black font-mono-code ${isOut ? 'bg-rose-600 text-white' : 'bg-black/65 text-white'}">
+                ${isOut ? 'Habis' : `Stok ${stock}`}
+              </span>
+              ${sealOverlayHtml}
+            </div>
+            <div class="p-2.5 space-y-1.5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="font-extrabold text-xs leading-snug line-clamp-2">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(p.category || 'Umum')}</div>
+              </div>
+              <div class="flex items-center justify-between gap-1 pt-1">
+                <span class="font-black text-xs sm:text-sm text-accent font-mono-code">${formatRp(price)}</span>
+                <button type="button" ${(isOut || isSealedClosed) ? 'disabled' : ''} ${isSealedClosed ? 'aria-disabled="true"' : `onclick="addToCart('${safeId}')"`}
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-black ${btnClass}">
+                  ${btnLabel}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCatalog();
+    }
+
+    function findProductById(id) {
+      const products = Array.isArray(storePayload.products) ? storePayload.products : [];
+      return products.find(p => String(p.id || p.name) === String(id)) || null;
+    }
+
+    function addToCart(productId, playSound = false) {
+      if (!evaluateStoreOpenState().isOpen) {
+        const cfg = getStoreHoursConfig();
+        showToast('🔒 Toko Sedang Tutup', `Produk disegel saat toko tutup (${cfg.openTime} – ${cfg.closeTime}).`, true);
+        return;
+      }
+
+      const prod = findProductById(productId);
+      if (!prod) return;
+      const stock = Number(prod.stock ?? prod.qty ?? 0);
+      if (stock <= 0) {
+        showToast('⚠️ Stok Habis', `${prod.name} sedang kosong.`, true);
+        return;
+      }
+
+      const id = String(prod.id || prod.name);
+      const price = Number(prod.price ?? prod.sellPrice ?? 0);
+      const existing = cart.find(item => item.id === id);
+
+      if (existing) {
+        if (existing.qty >= stock) {
+          showToast('⚠️ Batas Stok', `Maksimal ${stock} ${prod.name}.`, true);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ id, name: prod.name, price, qty: 1, stock });
+      }
+
+      if (playSound) playAddCartSound();
+      const totalQtyInCart = (cart.find(item => item.id === id)?.qty) || 1;
+      showFloatingProductAdded(prod.name, totalQtyInCart);
+      renderCart();
+    }
+
+    function handlePhotoClick(productId) {
+      if (!evaluateStoreOpenState().isOpen) {
+        const cfg = getStoreHoursConfig();
+        showToast('🔒 Toko Sedang Tutup', `Produk disegel saat toko tutup (${cfg.openTime} – ${cfg.closeTime}).`, true);
+        return;
+      }
+      addToCart(productId, true);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex(item => item.id === String(productId));
+      if (idx === -1) return;
+      const nextQty = cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (nextQty > cart[idx].stock) {
+        showToast('⚠️ Batas Stok', `Stok tersedia hanya ${cart[idx].stock}.`, true);
+        return;
+      } else {
+        cart[idx].qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('cartList');
+      const totalEl = document.getElementById('cartTotalText');
+      const floatBar = document.getElementById('floatingCartBar');
+      const floatCount = document.getElementById('floatingCartCount');
+      const floatTotal = document.getElementById('floatingCartTotal');
+      const mobileBadge = document.getElementById('mobileTabCartBadge');
+
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+
+      if (totalEl) totalEl.textContent = formatRp(totalPrice);
+      if (mobileBadge) mobileBadge.textContent = String(totalQty);
+
+      syncMemberLookupByPhone();
+      updateDynamicQrisDisplay();
+
+      if (!cart.length) {
+        if (listEl) {
+          listEl.innerHTML = `<div class="text-center py-4 text-xs text-[var(--text-muted)] app-elevated">Keranjang kosong. Ketuk produk di Tab Kiri untuk menambah.</div>`;
+        }
+        if (floatBar) floatBar.classList.add('hidden');
+        return;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = cart.map(item => `
+          <div class="app-elevated p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${formatRp(item.price)} x ${item.qty} = <b>${formatRp(item.price * item.qty)}</b></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartQty('${escapeHtml(item.id)}', -1)" class="w-7 h-7 rounded-lg bg-[var(--bg-surface)] font-black cursor-pointer">-</button>
+              <span class="w-5 text-center font-black font-mono-code">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${escapeHtml(item.id)}', 1)" class="w-7 h-7 rounded-lg btn-accent font-black cursor-pointer">+</button>
+            </div>
+          </div>`).join('');
+      }
+
+      if (floatBar) {
+        floatBar.classList.remove('hidden');
+        if (floatCount) floatCount.textContent = `🛒 ${totalQty} Item di Keranjang`;
+        if (floatTotal) floatTotal.textContent = `${formatRp(totalPrice)} • Ke Pembayaran →`;
+      }
+    }
+
+    function scrollToCheckout() {
+      switchMobileSplitTab('payment');
+      const el = document.getElementById('checkoutSection');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      const btnCod = document.getElementById('payBtnCod');
+      const btnQris = document.getElementById('payBtnQris');
+      const qrisPanel = document.getElementById('qrisPaymentPanel');
+
+      if (method === 'QRIS Dinamis' || method === 'QRIS') {
+        selectedPaymentMethod = 'QRIS Dinamis';
+        btnQris.className = 'p-2.5 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
+        btnCod.className = 'p-2.5 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
+        qrisPanel.classList.remove('hidden');
+        updateDynamicQrisDisplay();
+      } else {
+        btnCod.className = 'p-2.5 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
+        btnQris.className = 'p-2.5 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
+        qrisPanel.classList.add('hidden');
+      }
+    }
+
+    function attachCustomerGps() {
+      if (!navigator.geolocation) {
+        showToast('⚠️ GPS Tidak Tersedia', 'Perangkat tidak mendukung GPS.', true);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          customerGpsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+          document.getElementById('custGpsText').textContent = `📍 GPS: ${lat}, ${lng}`;
+          document.getElementById('custGpsBadge').classList.remove('hidden');
+        },
+        (err) => {
+          showToast('❌ Gagal Ambil GPS', err.message || 'Izin lokasi ditolak.', true);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function clearCustomerGps() {
+      customerGpsLink = '';
+      document.getElementById('custGpsBadge').classList.add('hidden');
+    }
+
+    async function loadStoreDataFromSupabase(showFeedback = false) {
+      const client = getClient();
+      if (!client) {
+        setConnectionBadge('Atur Supabase (🔒)', 'warn');
+        if (showFeedback) {
+          showToast('⚠️ Supabase Belum Diatur', 'Klik tombol 🔒 di kanan atas untuk memasukkan URL & Key Supabase.', true);
+        }
+        renderCatalog();
+        return;
+      }
+
+      try {
+        let activeStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+        let { data, error } = await client
+          .from('kasir_cloud_state')
+          .select('*')
+          .eq('store_key', activeStoreKey)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        let normalizedPayload = data ? unwrapCloudPayload(data.payload ?? data) : null;
+        const hasProductsInRow = normalizedPayload && extractProductsFromPayload(normalizedPayload).length > 0;
+
+        if (!data || !normalizedPayload || !hasProductsInRow) {
+          const { data: allRows, error: listErr } = await client
+            .from('kasir_cloud_state')
+            .select('*')
+            .limit(15);
+
+          if (!listErr && Array.isArray(allRows) && allRows.length > 0) {
+            const bestRow =
+              allRows.find(r => r && extractProductsFromPayload(r.payload ?? r).length > 0) ||
+              allRows.find(r => r && (r.payload || r.products)) ||
+              allRows[0];
+
+            if (bestRow) {
+              data = bestRow;
+              normalizedPayload = unwrapCloudPayload(bestRow.payload ?? bestRow);
+              if (bestRow.store_key) {
+                activeStoreKey = String(bestRow.store_key).trim();
+                if (sbConfig.storeKey !== activeStoreKey) {
+                  sbConfig.storeKey = activeStoreKey;
+                  try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+                }
+              }
+            }
+          }
+        }
+
+        if (data && normalizedPayload) {
+          const rawOrders = extractAllOrdersFromPayload(normalizedPayload);
+          const incomingProducts = extractProductsFromPayload(normalizedPayload);
+          const rawCustomers = Array.isArray(normalizedPayload.customers)
+            ? normalizedPayload.customers
+            : (Array.isArray(normalizedPayload.members) ? normalizedPayload.members : (storePayload.customers || []));
+
+          const reconciled = await reconcileCompletedOrderPoints(
+            rawOrders,
+            rawCustomers,
+            client,
+            activeStoreKey,
+            normalizedPayload
+          );
+          const incomingOrders = reconciled.orders;
+          const incomingCustomers = reconciled.customers;
+
+          checkOrderStatusUpdates(incomingOrders);
+
+          const mergedSettings = {
+            ...storePayload.settings,
+            ...(normalizedPayload.settings || {})
+          };
+
+          storePayload = {
+            ...storePayload,
+            ...normalizedPayload,
+            products: incomingProducts,
+            customers: incomingCustomers,
+            onlineOrders: incomingOrders,
+            orders: Array.isArray(normalizedPayload.orders) ? incomingOrders : incomingOrders,
+            settings: mergedSettings
+          };
+
+          syncCloudSettingsIntoLocalConfig(mergedSettings);
+
+          applyStoreBranding();
+          applyThemeAppearance();
+          applyPointsFeatureVisibility();
+          applyStoreHoursState();
+          renderMyOrders();
+          renderAdminTransactionsManager();
+          syncMemberLookupByPhone();
+          setConnectionBadge(`Cloud: ${activeStoreKey} (${incomingProducts.length})`, 'ok');
+          if (showFeedback) showToast('✅ Tersinkron', `Terhubung ke "${activeStoreKey}" (${incomingProducts.length} produk).`);
+        } else {
+          setConnectionBadge(`Kosong (${activeStoreKey})`, 'warn');
+          if (showFeedback) {
+            showToast('⚠️ Data Kosong', `Baris "${activeStoreKey}" belum punya data di kasir_cloud_state.`, true);
+          }
+          renderCatalog();
+        }
+      } catch (err) {
+        console.error('Supabase load error:', err);
+        const detail = [err?.message, err?.details, err?.hint].filter(Boolean).join(' — ');
+        setConnectionBadge('Gagal Konek', 'err');
+        if (showFeedback) {
+          showToast('❌ Koneksi Gagal', detail || 'Periksa URL, Key, dan kebijakan tabel Supabase.', true);
+        }
+        renderCatalog();
+      }
+    }
+
+    function resolveCustomerNameAtOrderTime(basePayload, custNameInput, custWa, totalAmount) {
+      if (!isPointsFeatureEnabled()) {
+        return {
+          finalCustomerName: custNameInput,
+          matchedKasirName: false,
+          earnedPoints: 0,
+          currentPts: null
+        };
+      }
+      const earnedPoints = calculateEarnedPoints(totalAmount);
+      const normalizedWa = normalizeWaNumber(custWa);
+      const customers = Array.isArray(basePayload.customers) ? [...basePayload.customers] : [];
+
+      if (normalizedWa) {
+        const matched = customers.find(c => {
+          const cPhone = normalizeWaNumber(c.phone || c.wa || c.hp || c.mobile || c.tel || '');
+          return cPhone && cPhone === normalizedWa;
+        });
+        if (matched) {
+          const kasirName = String(matched.name || matched.customerName || matched.fullName || custNameInput || 'Pelanggan').trim();
+          const currentPts = Number(matched.points ?? matched.point ?? matched.loyaltyPoints ?? 0);
+          return {
+            finalCustomerName: kasirName,
+            matchedKasirName: true,
+            earnedPoints,
+            currentPts
+          };
+        }
+      }
+
+      return {
+        finalCustomerName: custNameInput,
+        matchedKasirName: false,
+        earnedPoints: 0,
+        currentPts: null
+      };
+    }
+
+    async function submitOrderToSupabase(e) {
+      e.preventDefault();
+      const hours = getStoreHoursConfig();
+      const openState = evaluateStoreOpenState();
+      if (!openState.isOpen) {
+        showToast('🔒 Toko Sedang Tutup', `${hours.closedMessage} (Jam buka: ${hours.openTime} – ${hours.closeTime}).`, true);
+        applyStoreHoursState();
+        return;
+      }
+
+      if (!cart.length) {
+        showToast('⚠️ Keranjang Kosong', 'Pilih minimal 1 produk di Tab Kiri sebelum mengirim pesanan.', true);
+        return;
+      }
+
+      const client = getClient();
+      if (!client) {
+        showToast('⚠️ Belum Terhubung', 'Hubungkan Supabase terlebih dahulu melalui tombol 🔒.', true);
+        return;
+      }
+
+      const typedName = (document.getElementById('custNameInput')?.value || '').trim();
+      const custWa = (document.getElementById('custWaInput')?.value || '').trim();
+      if (!typedName || !custWa) {
+        showToast('⚠️ Data Pembeli', 'Isi Nama Pembeli dan No. HP / WhatsApp terlebih dahulu.', true);
+        return;
+      }
+
+      const addrInput = (document.getElementById('custAddressInput')?.value || 'Ambil di Toko').trim();
+      const fullAddress = customerGpsLink ? `${addrInput} (${customerGpsLink})` : addrInput;
+      const total = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+      const orderId = 'ORD-' + Date.now().toString().slice(-6);
+      const nowIso = new Date().toISOString();
+
+      const btn = document.getElementById('submitOrderBtn');
+      if (btn) btn.disabled = true;
+
+      try {
+        let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+        let { data: latestRow, error: readErr } = await client
+          .from('kasir_cloud_state')
+          .select('*')
+          .eq('store_key', targetStoreKey)
+          .maybeSingle();
+
+        if (readErr) throw readErr;
+
+        if (!latestRow || (!latestRow.payload && !latestRow.products)) {
+          const { data: fallbackRows } = await client
+            .from('kasir_cloud_state')
+            .select('*')
+            .limit(10);
+          if (Array.isArray(fallbackRows) && fallbackRows.length > 0) {
+            const matchedRow =
+              fallbackRows.find(r => r && extractProductsFromPayload(r.payload ?? r).length > 0) ||
+              fallbackRows.find(r => r && (r.payload || r.products)) ||
+              fallbackRows[0];
+            if (matchedRow) {
+              latestRow = matchedRow;
+              if (matchedRow.store_key) {
+                targetStoreKey = String(matchedRow.store_key).trim();
+                sbConfig.storeKey = targetStoreKey;
+                try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+              }
+            }
+          }
+        }
+
+        const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
+        const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object')
+          ? unwrappedExisting
+          : storePayload;
+        const existingOnlineOrders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
+        const existingAltOrders = Array.isArray(basePayload.orders) ? basePayload.orders : [];
+        const existingIncomingOrders = Array.isArray(basePayload.incomingOrders) ? basePayload.incomingOrders : [];
+        const ptsActive = isPointsFeatureEnabled();
+        const memberInfo = resolveCustomerNameAtOrderTime(basePayload, typedName, custWa, total);
+        const shoppingPoints = calculateEarnedPoints(total);
+
+        const orderItems = cart.map(i => ({
+          id: i.id,
+          productId: i.id,
+          name: i.name,
+          productName: i.name,
+          qty: Number(i.qty || 1),
+          quantity: Number(i.qty || 1),
+          price: Number(i.price || 0),
+          subtotal: Number(i.price || 0) * Number(i.qty || 1)
+        }));
+
+        const newOrder = {
+          id: orderId,
+          orderId: orderId,
+          source: 'online',
+          channel: 'online',
+          customerName: memberInfo.finalCustomerName,
+          customer: memberInfo.finalCustomerName,
+          inputCustomerName: typedName,
+          customerPhone: custWa,
+          phone: custWa,
+          wa: custWa,
+          address: fullAddress,
+          note: fullAddress,
+          notes: fullAddress,
+          paymentMethod: selectedPaymentMethod,
+          payment: selectedPaymentMethod,
+          qrisDynamicPayload: selectedPaymentMethod === 'QRIS Dinamis' ? currentDynamicQrisPayload : '',
+          status: 'Baru',
+          total: total,
+          grandTotal: total,
+          isRegisteredMember: ptsActive ? memberInfo.matchedKasirName : false,
+          pointsEarned: ptsActive ? (memberInfo.matchedKasirName ? memberInfo.earnedPoints : shoppingPoints) : 0,
+          pointsApplied: !ptsActive,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          items: orderItems
+        };
+
+        const updatedOnlineOrders = [newOrder, ...existingOnlineOrders.filter(o => (o.id || o.orderId) !== orderId)];
+        const updatedAltOrders = Array.isArray(basePayload.orders)
+          ? [newOrder, ...existingAltOrders.filter(o => (o.id || o.orderId) !== orderId)]
+          : updatedOnlineOrders;
+        const updatedIncomingOrders = Array.isArray(basePayload.incomingOrders)
+          ? [newOrder, ...existingIncomingOrders.filter(o => (o.id || o.orderId) !== orderId)]
+          : updatedOnlineOrders;
+
+        const updatedPayload = {
+          ...basePayload,
+          onlineOrders: updatedOnlineOrders,
+          orders: updatedAltOrders,
+          incomingOrders: updatedIncomingOrders
+        };
+
+        const { data: savedRow, error: writeErr } = await client
+          .from('kasir_cloud_state')
+          .upsert({
+            store_key: targetStoreKey,
+            payload: updatedPayload,
+            updated_at: nowIso
+          }, { onConflict: 'store_key' })
+          .select('store_key')
+          .maybeSingle();
+
+        if (writeErr) throw writeErr;
+        if (!savedRow) {
+          throw new Error('Supabase menolak penyimpanan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
+        }
+
+        storePayload = { ...storePayload, ...updatedPayload };
+        const nameInputEl = document.getElementById('custNameInput');
+        if (nameInputEl) nameInputEl.value = memberInfo.finalCustomerName;
+        saveBuyerProfile(memberInfo.finalCustomerName, custWa);
+        lastKnownOrderStatuses[orderId] = 'Baru';
+        saveMyOrderId(orderId);
+        clearCart();
+        clearCustomerGps();
+        renderMyOrders();
+        renderAdminTransactionsManager();
+        syncMemberLookupByPhone();
+        playStatusUpdateChime();
+
+        const ptsMsg = (!ptsActive)
+          ? ''
+          : memberInfo.matchedKasirName
+            ? ` Nama kasir "${memberInfo.finalCustomerName}" dipakai otomatis; +${memberInfo.earnedPoints} poin akan masuk saat status pesanan Selesai.`
+            : ` Poin belanja: +${shoppingPoints} poin. ${UNREGISTERED_POINT_MSG}`;
+
+        showToast('🎉 Pesanan Masuk ke Kasir', `Nota ${orderId} tersimpan ke "${targetStoreKey}".${ptsMsg}`);
+        openCustomerReceiptModal(orderId);
+      } catch (err) {
+        console.error('Supabase order submit error:', err);
+        const detail = [err?.message, err?.details, err?.hint].filter(Boolean).join(' — ');
+        showToast('❌ Pesanan Gagal Tersimpan', detail || 'Periksa izin RLS UPDATE/INSERT tabel kasir_cloud_state di Supabase.', true);
+      } finally {
+        if (btn) btn.disabled = false;
+        applyStoreHoursState();
+      }
+    }
+
+    window.addEventListener('error', (event) => {
+      console.error('Global error:', event?.error || event?.message);
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      console.error('Unhandled promise rejection:', event?.reason);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      safeCall('adminLockBtn', () => {
+        const lockBtn = document.getElementById('adminLockBtn');
+        if (lockBtn) {
+          lockBtn.addEventListener('click', openAdminGate);
+        }
+      });
+
+      safeCall('cfgPointsEnabled', () => {
+        const ptsChk = document.getElementById('cfgPointsEnabled');
+        const ptsLbl = document.getElementById('cfgPointsEnabledLabel');
+        if (ptsChk && ptsLbl) {
+          ptsChk.addEventListener('change', () => {
+            ptsLbl.textContent = ptsChk.checked ? 'ON' : 'OFF';
+            ptsLbl.className = ptsChk.checked ? 'font-black text-emerald-700' : 'font-black text-rose-600';
+          });
+        }
+      });
+
+      safeCall('checkPointPhoneInput', () => {
+        const checkPhoneInput = document.getElementById('checkPointPhoneInput');
+        if (checkPhoneInput) {
+          checkPhoneInput.addEventListener('input', () => {
+            checkPhoneInput.dataset.manualEdit = '1';
+            if (!checkPhoneInput.value.trim()) {
+              const resEl = document.getElementById('checkPointResult');
+              if (resEl) resEl.classList.add('hidden');
+            }
+          });
+        }
+      });
+
+      safeCall('initConfiguration', initConfiguration);
+      safeCall('applyPointsFeatureVisibility', applyPointsFeatureVisibility);
+      safeCall('applyStoreHoursState', applyStoreHoursState);
+      safeCall('restoreBuyerProfile', restoreBuyerProfile);
+      safeCall('renderCart', renderCart);
+      safeCall('loadStoreDataFromSupabase', () => {
+        loadStoreDataFromSupabase(false);
+      });
+
+      document.addEventListener('pointerdown', () => {
+        safeCall('ensureAudioContext', ensureAudioContext);
+      }, { once: true });
+
+      setInterval(() => {
+        safeCall('applyStoreHoursState', applyStoreHoursState);
+        safeCall('pollStoreData', () => {
+          loadStoreDataFromSupabase(false);
+        });
+      }, 8000);
+    });
+  </script>
+</body>
+</html>

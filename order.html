@@ -106,7 +106,6 @@
       max-width: calc(100vw - 24px);
       animation: popSlideDown 0.22s ease-out;
     }
-    /* Custom scrollbar ringan untuk panel kanan sticky */
     .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.25); border-radius: 999px; }
     #dynamicQrisQrBox img, #dynamicQrisQrBox canvas {
@@ -140,7 +139,7 @@
       </div>
     </div>
 
-    <!-- NAVIGASI TAB MOBILE (TAMPIL DI LAYAR KECIL AGAR MUDAH PINDAH TAB KIRI/KANAN) -->
+    <!-- NAVIGASI TAB MOBILE -->
     <div class="max-w-7xl mx-auto mt-2 grid grid-cols-2 gap-2 lg:hidden">
       <button type="button" id="mobileTabBtnLeft" onclick="switchMobileSplitTab('products')"
         class="py-2 px-3 rounded-xl btn-accent text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer">
@@ -215,7 +214,7 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIGURASI ADMIN (SUPA, JAM BUKA/TUTUP, HAPUS TRANSAKSI, GPS STORE, WA, QRIS DINAMIS, POIN) -->
+  <!-- MODAL KONFIGURASI ADMIN -->
   <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
     <div class="app-card w-full max-w-lg p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
@@ -257,7 +256,7 @@
           </div>
         </div>
 
-        <!-- HAPUS BEKAS TRANSAKSI -->
+        <!-- HAPUS BEKAS TRANSAKSI & BERSIHKAN CACHE LAMA -->
         <div class="app-elevated p-3 space-y-2 border border-rose-500/30">
           <div class="flex items-center justify-between gap-2">
             <div class="font-black text-rose-600">🗑️ Kelola & Hapus Bekas Order</div>
@@ -269,6 +268,9 @@
             </button>
             <button type="button" onclick="deleteFinishedTransactions('all')" class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold cursor-pointer">
               🗑️ Hapus Semua Bekas Order
+            </button>
+            <button type="button" onclick="purgeAllLegacyDataAndResetCloud(true)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-white font-extrabold cursor-pointer">
+              ✨ Kosongkan Bekas Toko Lama
             </button>
           </div>
           <div id="adminTransactionsList" class="max-h-44 overflow-y-auto space-y-1.5 pt-1">
@@ -289,7 +291,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold mb-1">Store Key / ID Vape Store</label>
-              <input id="cfgStoreKey" type="text" value="alhajj-store-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+              <input id="cfgStoreKey" type="text" value="vaping-banjarmasin-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
             </div>
             <div>
               <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
@@ -316,7 +318,7 @@
           </div>
           <div>
             <label class="block font-bold mb-1">Catatan / Promo Vape Store (Tampil di Vaper)</label>
-            <textarea id="cfgStoreNote" rows="2" placeholder="Contoh: Khusus 18+! Ready Freebase, Saltnic, Pod & Coil. COD area Banjarmasin!" class="w-full app-input px-3 py-2"></textarea>
+            <textarea id="cfgStoreNote" rows="2" placeholder="Khusus 18+! Ready Freebase, Saltnic, Pod & Coil. COD area Banjarmasin!" class="w-full app-input px-3 py-2"></textarea>
           </div>
           <div>
             <label class="block font-bold mb-1">Link Google Maps / Koordinat GPS Store</label>
@@ -433,7 +435,7 @@
     </div>
   </div>
 
-  <!-- MAIN CONTENT: 2 TAB BERSEBELAHAN (KIRI: KATALOG VAPE | KANAN: PEMBAYARAN, CEK POIN & INFO STORE) -->
+  <!-- MAIN CONTENT -->
   <main class="max-w-7xl mx-auto px-3.5 pt-4 space-y-3">
 
     <!-- BANNER STORE SEDANG TUTUP -->
@@ -463,12 +465,10 @@
       </div>
     </section>
 
-    <!-- GRID 2 KOLOM BERSEBELAHAN: KIRI KATALOG VAPE (7/12) | KANAN MENU PEMBAYARAN & CEK POIN (5/12) -->
+    <!-- GRID 2 KOLOM BERSEBELAHAN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- =================================================================== -->
-      <!-- TAB KIRI: KATALOG LIQUID, DEVICE, POD & COIL                        -->
-      <!-- =================================================================== -->
+      <!-- TAB KIRI: KATALOG LIQUID, DEVICE, POD & COIL -->
       <div id="leftTabProducts" class="lg:col-span-7 space-y-4">
         <section class="app-card p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -484,23 +484,18 @@
             </button>
           </div>
 
-          <!-- Pencarian & Filter Kategori -->
           <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="Cari liquid freebase, saltnic, pod, cartridge, coil, kapas..." class="w-full app-input px-3.5 py-2.5 text-sm font-medium" />
           <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
 
-          <!-- Grid Produk -->
           <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Memuat etalase vaping.banjarmasin dari Cloud...</div>
           </div>
         </section>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- TAB KANAN: MENU PEMBAYARAN QRIS DINAMIS, CEK POIN & INFO STORE      -->
-      <!-- =================================================================== -->
+      <!-- TAB KANAN: MENU PEMBAYARAN QRIS DINAMIS, CEK POIN & INFO STORE -->
       <div id="rightTabPayment" class="hidden lg:block lg:col-span-5 space-y-3.5 lg:sticky lg:top-16 lg:max-h-[calc(100vh-80px)] lg:overflow-y-auto thin-scroll pr-0.5">
 
-        <!-- SUB-TAB NAVIGASI CEPAT DI KOLOM KANAN -->
         <div class="app-card p-2 grid grid-cols-3 gap-1.5 text-[11px] font-black">
           <button type="button" id="rightSubBtnCheckout" onclick="switchRightPanelSubTab('checkout')"
             class="py-2 px-2 rounded-xl btn-accent flex items-center justify-center gap-1 cursor-pointer">
@@ -541,11 +536,10 @@
           </div>
 
           <form onsubmit="submitOrderToSupabase(event)" class="space-y-3 text-xs">
-            <!-- NAMA VAPER & NO HP WA -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label for="custNameInput" class="block font-extrabold mb-1">Nama Vaper / Pembeli *</label>
-                <input id="custNameInput" type="text" required oninput="syncMemberLookupByPhone()" placeholder="Contoh: Bro Rian"
+                <input id="custNameInput" type="text" required oninput="syncMemberLookupByPhone()" placeholder="Nama vaper / pembeli"
                   class="w-full app-input px-3 py-2 text-xs font-bold" />
               </div>
               <div>
@@ -558,7 +552,6 @@
               Silahkan daftar ke kasir vaping.banjarmasin nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.
             </p>
 
-            <!-- CATATAN / PICKUP DI STORE -->
             <div class="app-elevated p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="custAddressInput" class="font-extrabold text-xs">Catatan Order / Pickup Store *</label>
@@ -604,7 +597,6 @@
               </div>
             </div>
 
-            <!-- PILIHAN METODE PEMBAYARAN (TUNAI/COD vs QRIS DINAMIS) -->
             <div class="space-y-2 pt-0.5">
               <label class="block font-extrabold">Metode Pembayaran *</label>
               <div class="grid grid-cols-2 gap-2">
@@ -620,7 +612,6 @@
                 </button>
               </div>
 
-              <!-- PANEL QRIS DINAMIS (NOMINAL OTOMATIS SESUAI TOTAL KERANJANG) -->
               <div id="qrisPaymentPanel" class="hidden app-elevated p-3.5 rounded-2xl border-2 border-[var(--border-strong)] space-y-2.5 text-center">
                 <div class="flex items-center justify-between gap-2">
                   <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-black">⚡ QRIS DINAMIS OTOMATIS</span>
@@ -633,7 +624,6 @@
                   <div id="qrisDynamicAmountText" class="text-lg font-black text-accent font-mono-code">Rp 0</div>
                 </div>
 
-                <!-- KONTAINER QR CODE DINAMIS -->
                 <div class="flex justify-center">
                   <div id="dynamicQrisQrWrapper" class="bg-white p-3 rounded-2xl border border-[var(--border-subtle)] shadow-sm inline-flex flex-col items-center justify-center">
                     <div id="dynamicQrisQrBox" class="w-44 h-44 flex items-center justify-center"></div>
@@ -671,7 +661,6 @@
             <span id="storeHoursSummaryText" class="px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code text-[10px]">⏰ 10:00 - 23:00</span>
           </div>
 
-          <!-- KOLOM CEK POIN VAPER DENGAN NO. TELEPON -->
           <div id="pointCheckBox" class="app-elevated p-3 rounded-xl border border-[var(--border-subtle)] space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
               <label for="checkPointPhoneInput" class="font-black text-accent flex items-center gap-1.5">
@@ -700,7 +689,6 @@
             </div>
           </div>
 
-          <!-- STATUS POIN LOYALITAS MEMBER -->
           <div id="memberPointBanner" class="hidden app-elevated p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-black text-emerald-800">⭐ Info Poin Member Vaper</div>
@@ -709,7 +697,6 @@
             <span id="memberPointBadge" class="px-2.5 py-1 rounded-full btn-accent font-mono-code font-black text-[11px] shrink-0">0 Poin</span>
           </div>
 
-          <!-- PEMBERITAHUAN BILA NO. TELEPON BELUM TERDAFTAR -->
           <div id="unregisteredPhoneNotice" class="hidden app-elevated p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2 text-xs">
             <span class="text-base leading-none mt-0.5">ℹ️</span>
             <div class="min-w-0 flex-1">
@@ -720,7 +707,6 @@
             </div>
           </div>
 
-          <!-- INFO LOKASI GPS & WA VAPE STORE -->
           <div class="app-elevated p-3 space-y-2">
             <div class="text-xs font-black text-accent flex items-center gap-1.5">
               <span>📍</span><span>Lokasi & Kontak vaping.banjarmasin</span>
@@ -741,7 +727,6 @@
             </div>
           </div>
 
-          <!-- CATATAN STORE -->
           <div id="storeNoteBox" class="app-elevated p-3 rounded-xl border border-[var(--border-strong)] flex items-start gap-2">
             <span class="text-base leading-none mt-0.5">📢</span>
             <div class="min-w-0 flex-1">
@@ -775,7 +760,7 @@
     </div>
   </main>
 
-  <!-- FLOATING CART BAR DI BAWAH LAYAR (KHUSUS MOBILE UNTUK PINDAH KE TAB PEMBAYARAN) -->
+  <!-- FLOATING CART BAR DI BAWAH LAYAR (MOBILE) -->
   <div id="floatingCartBar" style="position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 900;" class="hidden lg:hidden">
     <button type="button" onclick="scrollToCheckout()" class="w-full py-3 px-4 rounded-2xl btn-accent shadow-2xl flex items-center justify-between text-xs font-black cursor-pointer">
       <span id="floatingCartCount">💨 0 Item di Keranjang</span>
@@ -785,12 +770,20 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & STATE — EDISI VAPING.BANJARMASIN
+    // KONFIGURASI & STATE — BERSIH KHUSUS VAPING.BANJARMASIN
     // =========================================================================
-    const LOCAL_CFG_KEY = 'alhajj_order_admin_locked_cfg_v2';
-    const MY_ORDERS_KEY = 'alhajj_my_online_orders_v1';
-    const BUYER_PROFILE_KEY = 'alhajj_buyer_profile_v1';
-    const DEFAULT_STORE_KEY = 'alhajj-store-01';
+    const LEGACY_KEYS_TO_PURGE = [
+      'alhajj_order_admin_locked_cfg_v2',
+      'alhajj_my_online_orders_v1',
+      'alhajj_buyer_profile_v1',
+      'alhajj_store_cfg',
+      'alhajj_online_orders'
+    ];
+    const LEGACY_STORE_KEYS = ['alhajj-store-01', 'sembako', 'toko-sembako'];
+    const LOCAL_CFG_KEY = 'vaping_banjarmasin_order_cfg_v2';
+    const MY_ORDERS_KEY = 'vaping_banjarmasin_my_orders_v2';
+    const BUYER_PROFILE_KEY = 'vaping_banjarmasin_buyer_profile_v2';
+    const DEFAULT_STORE_KEY = 'vaping-banjarmasin-01';
     const DEFAULT_ADMIN_PIN = '1234';
     const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir vaping.banjarmasin nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
 
@@ -798,12 +791,11 @@
     const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
     const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
 
-    // Default Template EMVCo QRIS jika admin belum mengisi payload QRIS khusus
     const DEFAULT_QRIS_TEMPLATE = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10200000000010303UMI5204541153033605802ID5918VAPING BANJARMASIN6011BANJARMASIN6105701116304';
 
     let sbConfig = {
-      url: '',
-      anonKey: '',
+      url: HARDCODED_SUPABASE_URL,
+      anonKey: HARDCODED_SUPABASE_ANON_KEY,
       storeKey: DEFAULT_STORE_KEY,
       adminPin: DEFAULT_ADMIN_PIN,
       storeGpsUrl: '',
@@ -819,7 +811,8 @@
       logoDataUrl: '',
       bgPreset: 'pastel-rose',
       bgImageDataUrl: '',
-      pointsEnabled: true
+      pointsEnabled: true,
+      settingsUpdatedAt: ''
     };
 
     let storePayload = {
@@ -845,7 +838,8 @@
         appLogoDataUrl: '',
         bgPreset: 'pastel-rose',
         bgImageDataUrl: '',
-        pointsEnabled: true
+        pointsEnabled: true,
+        settingsUpdatedAt: ''
       }
     };
 
@@ -952,7 +946,103 @@
     }
 
     // =========================================================================
-    // NAVIGASI 2 TAB BERSEBELAHAN (MOBILE & SUB-TAB PANEL KANAN)
+    // PEMBERSIHAN BEKAS TOKO SEMBAKO LAMA (LOCALSTORAGE & CACHE)
+    // =========================================================================
+    function purgeLegacyGroceryStorage() {
+      try {
+        LEGACY_KEYS_TO_PURGE.forEach((k) => localStorage.removeItem(k));
+        const allKeys = Object.keys(localStorage);
+        allKeys.forEach((k) => {
+          if (/alhajj|sembako/i.test(k)) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (_) {}
+    }
+
+    function isLegacyStoreKey(key) {
+      const normalized = String(key || '').trim().toLowerCase();
+      if (!normalized) return true;
+      return LEGACY_STORE_KEYS.includes(normalized) || /alhajj|sembako/i.test(normalized);
+    }
+
+    async function purgeAllLegacyDataAndResetCloud(showFeedback = true) {
+      purgeLegacyGroceryStorage();
+      cart = [];
+      lastKnownOrderStatuses = {};
+      try {
+        localStorage.removeItem(MY_ORDERS_KEY);
+        localStorage.removeItem(BUYER_PROFILE_KEY);
+      } catch (_) {}
+
+      const cleanSettings = {
+        storeName: 'vaping.banjarmasin',
+        storeTagline: 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
+        storeAddress: document.getElementById('cfgStoreAddr')?.value.trim() || 'Banjarmasin, Kalimantan Selatan',
+        storePhone: document.getElementById('cfgStoreWa')?.value.trim() || sbConfig.storeWaNumber || '',
+        storeWaNumber: document.getElementById('cfgStoreWa')?.value.trim() || sbConfig.storeWaNumber || '',
+        storeNote: document.getElementById('cfgStoreNote')?.value.trim() || 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.',
+        storeGpsUrl: document.getElementById('cfgStoreGps')?.value.trim() || sbConfig.storeGpsUrl || '',
+        openTime: document.getElementById('cfgOpenTime')?.value || '10:00',
+        closeTime: document.getElementById('cfgCloseTime')?.value || '23:00',
+        storeOpenMode: document.getElementById('cfgStoreOpenMode')?.value || 'auto',
+        closedMessage: document.getElementById('cfgClosedMessage')?.value.trim() || 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.',
+        qrisMerchant: document.getElementById('cfgQrisName')?.value.trim() || 'VAPING BANJARMASIN',
+        qrisPayload: document.getElementById('cfgQrisPayload')?.value.trim() || sbConfig.qrisPayload || '',
+        qrisImageDataUrl: tempUploadedQrisDataUrl || sbConfig.qrisImageDataUrl || '',
+        appLogoDataUrl: tempUploadedLogoDataUrl || sbConfig.logoDataUrl || '',
+        bgPreset: tempBgPreset || sbConfig.bgPreset || 'pastel-rose',
+        bgImageDataUrl: tempUploadedBgDataUrl || sbConfig.bgImageDataUrl || '',
+        adminPin: getActiveAdminPin(),
+        pointsEnabled: Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true),
+        settingsUpdatedAt: new Date().toISOString()
+      };
+
+      const targetKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
+      sbConfig.storeKey = targetKey;
+
+      const cleanPayload = {
+        products: Array.isArray(storePayload.products) ? storePayload.products : [],
+        onlineOrders: [],
+        orders: [],
+        incomingOrders: [],
+        customers: Array.isArray(storePayload.customers) ? storePayload.customers : [],
+        settings: cleanSettings
+      };
+
+      storePayload = cleanPayload;
+      syncCloudSettingsIntoLocalConfig(cleanSettings);
+
+      const client = getClient();
+      if (client) {
+        try {
+          await client
+            .from('kasir_cloud_state')
+            .upsert({
+              store_key: targetKey,
+              payload: cleanPayload,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'store_key' });
+        } catch (err) {
+          console.warn('Reset cloud warning:', err);
+        }
+      }
+
+      applyStoreBranding();
+      applyThemeAppearance();
+      applyPointsFeatureVisibility();
+      applyStoreHoursState();
+      renderCart();
+      renderMyOrders();
+      renderAdminTransactionsManager();
+
+      if (showFeedback) {
+        showToast('✨ Bekas Toko Lama Dikosongkan', `Store key "${targetKey}" kini bersih khusus vaping.banjarmasin dan tersinkron ke semua perangkat.`);
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI 2 TAB BERSEBELAHAN
     // =========================================================================
     function switchMobileSplitTab(tabName) {
       activeMobileTab = tabName;
@@ -1173,13 +1263,31 @@
         navigator.clipboard.writeText(currentDynamicQrisPayload).then(() => {
           showToast('📋 Kode QRIS Disalin', 'String payload QRIS Dinamis vaping.banjarmasin berhasil disalin.');
         }).catch(() => {
-          showToast('⚠️ Gagal Menyalin', 'Browser membatasi akses clipboard.', true);
+          fallbackCopyText(currentDynamicQrisPayload);
         });
+      } else {
+        fallbackCopyText(currentDynamicQrisPayload);
       }
     }
 
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Kode QRIS Disalin', 'String payload QRIS Dinamis berhasil disalin.');
+      } catch (_) {
+        showToast('⚠️ Gagal Menyalin', 'Browser membatasi akses clipboard.', true);
+      }
+      document.body.removeChild(ta);
+    }
+
     // =========================================================================
-    // PAYLOAD & SINKRONISASI SUPABASE
+    // PAYLOAD & SINKRONISASI SUPABASE GLOBAL KE SEMUA PERANGKAT
     // =========================================================================
     function unwrapCloudPayload(rawPayload) {
       if (!rawPayload) return {};
@@ -1231,12 +1339,28 @@
       return merged;
     }
 
+    function sanitizeLegacyStoreText(text, fallbackText) {
+      const val = String(text || '').trim();
+      if (!val || /alhajj|sembako/i.test(val)) return fallbackText;
+      return val;
+    }
+
     function syncCloudSettingsIntoLocalConfig(cloudSettings = {}) {
       if (!cloudSettings || typeof cloudSettings !== 'object') return;
 
+      const sanitizedSettings = {
+        ...cloudSettings,
+        storeName: sanitizeLegacyStoreText(cloudSettings.storeName, 'vaping.banjarmasin'),
+        storeTagline: sanitizeLegacyStoreText(cloudSettings.storeTagline, 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis'),
+        storeAddress: sanitizeLegacyStoreText(cloudSettings.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
+        storeNote: sanitizeLegacyStoreText(cloudSettings.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
+        closedMessage: sanitizeLegacyStoreText(cloudSettings.closedMessage, 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.'),
+        qrisMerchant: sanitizeLegacyStoreText(cloudSettings.qrisMerchant, 'VAPING BANJARMASIN')
+      };
+
       const mergedSettings = {
         ...storePayload.settings,
-        ...cloudSettings
+        ...sanitizedSettings
       };
 
       if (mergedSettings.openTime) sbConfig.openTime = String(mergedSettings.openTime).trim();
@@ -1245,7 +1369,7 @@
       if (typeof mergedSettings.closedMessage === 'string' && mergedSettings.closedMessage.trim()) {
         sbConfig.closedMessage = mergedSettings.closedMessage.trim();
       }
-      if (typeof mergedSettings.storePhone === 'string' && mergedSettings.storePhone.trim()) {
+      if (typeof mergedSettings.storePhone === 'string') {
         sbConfig.storeWaNumber = mergedSettings.storePhone.trim();
       }
       if (typeof mergedSettings.storeWaNumber === 'string' && mergedSettings.storeWaNumber.trim()) {
@@ -1281,6 +1405,11 @@
       if (typeof mergedSettings.pointsEnabled === 'boolean') {
         sbConfig.pointsEnabled = mergedSettings.pointsEnabled;
       }
+      if (typeof mergedSettings.settingsUpdatedAt === 'string') {
+        sbConfig.settingsUpdatedAt = mergedSettings.settingsUpdatedAt;
+      }
+
+      storePayload.settings = mergedSettings;
 
       try {
         localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
@@ -1296,7 +1425,9 @@
         return false;
       }
 
-      let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      const targetStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
+      sbConfig.storeKey = targetStoreKey;
+
       const { data: latestRow, error: readErr } = await client
         .from('kasir_cloud_state')
         .select('*')
@@ -1310,11 +1441,13 @@
         ? unwrapped
         : { ...storePayload };
 
+      const nowIso = new Date().toISOString();
       const mergedSettings = {
         ...(storePayload.settings || {}),
         ...(basePayload.settings || {}),
         ...settingsPatch,
-        settingsUpdatedAt: new Date().toISOString()
+        storeName: sanitizeLegacyStoreText(settingsPatch.storeName || storePayload.settings?.storeName, 'vaping.banjarmasin'),
+        settingsUpdatedAt: nowIso
       };
 
       const nextPayload = {
@@ -1330,7 +1463,7 @@
         .upsert({
           store_key: targetStoreKey,
           payload: nextPayload,
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         }, { onConflict: 'store_key' })
         .select('store_key')
         .maybeSingle();
@@ -1366,7 +1499,10 @@
       const openTime = (s.openTime || sbConfig.openTime || s.storeOpenTime || '10:00').trim() || '10:00';
       const closeTime = (s.closeTime || sbConfig.closeTime || s.storeCloseTime || '23:00').trim() || '23:00';
       const mode = (s.storeOpenMode || sbConfig.storeOpenMode || 'auto').trim();
-      const closedMessage = (s.closedMessage || sbConfig.closedMessage || 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.').trim();
+      const closedMessage = sanitizeLegacyStoreText(
+        s.closedMessage || sbConfig.closedMessage,
+        'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.'
+      );
       return { openTime, closeTime, mode, closedMessage };
     }
 
@@ -1507,7 +1643,8 @@
 
     async function persistOrdersDeletion(remainingOrders) {
       const client = getClient();
-      let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      const targetStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
+      sbConfig.storeKey = targetStoreKey;
 
       const nextPayload = {
         ...storePayload,
@@ -2009,8 +2146,8 @@
       const bodyEl = document.getElementById('receiptPaperContent');
       if (!modal || !bodyEl) return;
 
-      const storeName = storePayload.settings?.storeName || 'vaping.banjarmasin';
-      const storeAddr = storePayload.settings?.storeAddress || '';
+      const storeName = sanitizeLegacyStoreText(storePayload.settings?.storeName, 'vaping.banjarmasin');
+      const storeAddr = sanitizeLegacyStoreText(storePayload.settings?.storeAddress, '');
       const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
       const itemsHtml = (order.items || []).map(i => `
         <div class="flex justify-between items-start gap-2 py-1 border-b border-dashed border-[var(--border-subtle)]">
@@ -2074,8 +2211,8 @@
     }
 
     function buildReceiptPlainText(order) {
-      const storeName = storePayload.settings?.storeName || 'vaping.banjarmasin';
-      const storeAddr = storePayload.settings?.storeAddress || '';
+      const storeName = sanitizeLegacyStoreText(storePayload.settings?.storeName, 'vaping.banjarmasin');
+      const storeAddr = sanitizeLegacyStoreText(storePayload.settings?.storeAddress, '');
       const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
       const lines = [
         '========================================',
@@ -2249,6 +2386,7 @@
     window.deleteSingleTransaction = deleteSingleTransaction;
     window.deleteFinishedTransactions = deleteFinishedTransactions;
     window.clearMyLocalOrderHistory = clearMyLocalOrderHistory;
+    window.purgeAllLegacyDataAndResetCloud = purgeAllLegacyDataAndResetCloud;
     window.switchMobileSplitTab = switchMobileSplitTab;
     window.switchRightPanelSubTab = switchRightPanelSubTab;
     window.downloadDynamicQrisImage = downloadDynamicQrisImage;
@@ -2269,16 +2407,21 @@
     }
 
     function initConfiguration() {
+      purgeLegacyGroceryStorage();
+
       const params = new URLSearchParams(window.location.search);
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}'); } catch (_) {}
+
+      const rawStoreKey = (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim();
+      const safeStoreKey = isLegacyStoreKey(rawStoreKey) ? DEFAULT_STORE_KEY : rawStoreKey;
 
       sbConfig = {
         ...sbConfig,
         ...saved,
         url: (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, ''),
         anonKey: (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim(),
-        storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim()
+        storeKey: safeStoreKey
       };
 
       storePayload.settings = {
@@ -2286,11 +2429,11 @@
         ...(saved.openTime ? { openTime: saved.openTime } : {}),
         ...(saved.closeTime ? { closeTime: saved.closeTime } : {}),
         ...(saved.storeOpenMode ? { storeOpenMode: saved.storeOpenMode } : {}),
-        ...(saved.closedMessage ? { closedMessage: saved.closedMessage } : {}),
+        ...(saved.closedMessage ? { closedMessage: sanitizeLegacyStoreText(saved.closedMessage, storePayload.settings.closedMessage) } : {}),
         ...(saved.storeWaNumber ? { storePhone: saved.storeWaNumber } : {}),
-        ...(saved.storeNote ? { storeNote: saved.storeNote } : {}),
+        ...(saved.storeNote ? { storeNote: sanitizeLegacyStoreText(saved.storeNote, storePayload.settings.storeNote) } : {}),
         ...(saved.storeGpsUrl ? { storeGpsUrl: saved.storeGpsUrl } : {}),
-        ...(saved.qrisMerchant ? { qrisMerchant: saved.qrisMerchant } : {}),
+        ...(saved.qrisMerchant ? { qrisMerchant: sanitizeLegacyStoreText(saved.qrisMerchant, 'VAPING BANJARMASIN') } : {}),
         ...(saved.qrisPayload ? { qrisPayload: saved.qrisPayload } : {}),
         ...(saved.qrisImageDataUrl ? { qrisImageDataUrl: saved.qrisImageDataUrl } : {}),
         ...(saved.logoDataUrl ? { appLogoDataUrl: saved.logoDataUrl } : {}),
@@ -2299,11 +2442,11 @@
         ...(typeof saved.pointsEnabled === 'boolean' ? { pointsEnabled: saved.pointsEnabled } : {})
       };
 
-      if (params.get('store_name')) storePayload.settings.storeName = params.get('store_name').trim();
-      if (params.get('store_addr')) storePayload.settings.storeAddress = params.get('store_addr').trim();
+      if (params.get('store_name')) storePayload.settings.storeName = sanitizeLegacyStoreText(params.get('store_name'), 'vaping.banjarmasin');
+      if (params.get('store_addr')) storePayload.settings.storeAddress = sanitizeLegacyStoreText(params.get('store_addr'), 'Banjarmasin, Kalimantan Selatan');
       if (params.get('store_wa')) sbConfig.storeWaNumber = params.get('store_wa').trim();
       if (params.get('store_gps')) sbConfig.storeGpsUrl = params.get('store_gps').trim();
-      if (params.get('store_note')) sbConfig.storeNote = params.get('store_note').trim();
+      if (params.get('store_note')) sbConfig.storeNote = sanitizeLegacyStoreText(params.get('store_note'), storePayload.settings.storeNote);
       if (params.get('open_time')) sbConfig.openTime = params.get('open_time').trim();
       if (params.get('close_time')) sbConfig.closeTime = params.get('close_time').trim();
       if (params.get('open_mode')) sbConfig.storeOpenMode = params.get('open_mode').trim();
@@ -2340,14 +2483,14 @@
 
       document.getElementById('cfgSbUrl').value = sbConfig.url || '';
       document.getElementById('cfgSbKey').value = sbConfig.anonKey || '';
-      document.getElementById('cfgStoreKey').value = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      document.getElementById('cfgStoreKey').value = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
       document.getElementById('cfgAdminPin').value = getActiveAdminPin();
-      document.getElementById('cfgStoreName').value = s.storeName || 'vaping.banjarmasin';
+      document.getElementById('cfgStoreName').value = sanitizeLegacyStoreText(s.storeName, 'vaping.banjarmasin');
       document.getElementById('cfgStoreWa').value = s.storePhone || sbConfig.storeWaNumber || '';
-      document.getElementById('cfgStoreAddr').value = s.storeAddress || '';
-      document.getElementById('cfgStoreNote').value = s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter || '';
+      document.getElementById('cfgStoreAddr').value = sanitizeLegacyStoreText(s.storeAddress, '');
+      document.getElementById('cfgStoreNote').value = sanitizeLegacyStoreText(s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter, '');
       document.getElementById('cfgStoreGps').value = s.storeGpsUrl || sbConfig.storeGpsUrl || '';
-      document.getElementById('cfgQrisName').value = s.qrisMerchant || sbConfig.qrisMerchant || s.storeName || 'VAPING BANJARMASIN';
+      document.getElementById('cfgQrisName').value = sanitizeLegacyStoreText(s.qrisMerchant || sbConfig.qrisMerchant || s.storeName, 'VAPING BANJARMASIN');
       document.getElementById('cfgQrisPayload').value = s.qrisPayload || sbConfig.qrisPayload || '';
 
       const ptsEnabled = isPointsFeatureEnabled();
@@ -2531,14 +2674,15 @@
 
       const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
       const anonKey = document.getElementById('cfgSbKey').value.trim();
-      const storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
+      const rawStoreKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
+      const storeKey = isLegacyStoreKey(rawStoreKey) ? DEFAULT_STORE_KEY : rawStoreKey;
       const adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
-      const storeName = document.getElementById('cfgStoreName').value.trim();
+      const storeName = sanitizeLegacyStoreText(document.getElementById('cfgStoreName').value, 'vaping.banjarmasin');
       const storeWa = document.getElementById('cfgStoreWa').value.trim();
-      const storeAddr = document.getElementById('cfgStoreAddr').value.trim();
-      const storeNote = document.getElementById('cfgStoreNote').value.trim();
+      const storeAddr = sanitizeLegacyStoreText(document.getElementById('cfgStoreAddr').value, 'Banjarmasin, Kalimantan Selatan');
+      const storeNote = sanitizeLegacyStoreText(document.getElementById('cfgStoreNote').value, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.');
       const storeGps = document.getElementById('cfgStoreGps').value.trim();
-      const qrisMerchant = document.getElementById('cfgQrisName').value.trim();
+      const qrisMerchant = sanitizeLegacyStoreText(document.getElementById('cfgQrisName').value, 'VAPING BANJARMASIN');
       const qrisPayload = document.getElementById('cfgQrisPayload').value.trim();
       const pointsEnabled = Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true);
 
@@ -2553,6 +2697,7 @@
         saveBtn.textContent = '⏳ Menyimpan ke Cloud...';
       }
 
+      const updatedAt = new Date().toISOString();
       sbConfig = {
         ...sbConfig,
         url,
@@ -2572,12 +2717,13 @@
         logoDataUrl: tempUploadedLogoDataUrl,
         bgPreset: tempBgPreset,
         bgImageDataUrl: tempUploadedBgDataUrl,
-        pointsEnabled
+        pointsEnabled,
+        settingsUpdatedAt: updatedAt
       };
 
       const settingsToSync = {
         ...storePayload.settings,
-        ...(storeName ? { storeName } : {}),
+        storeName,
         storeAddress: storeAddr,
         storePhone: storeWa,
         storeWaNumber: storeWa,
@@ -2594,7 +2740,8 @@
         bgPreset: tempBgPreset,
         bgImageDataUrl: tempUploadedBgDataUrl,
         adminPin,
-        pointsEnabled
+        pointsEnabled,
+        settingsUpdatedAt: updatedAt
       };
 
       storePayload.settings = settingsToSync;
@@ -2609,7 +2756,7 @@
         applyPointsFeatureVisibility();
         applyStoreHoursState();
         updateDynamicQrisDisplay();
-        showToast('☁️ Pengaturan Tersimpan Global', 'Setting vaping.banjarmasin & QRIS Dinamis disimpan ke Cloud!');
+        showToast('☁️ Pengaturan Tersimpan Global', 'Setting vaping.banjarmasin & QRIS Dinamis otomatis berlaku untuk semua perangkat!');
         await loadStoreDataFromSupabase(false);
       } catch (err) {
         console.error('Gagal menyimpan pengaturan ke cloud:', err);
@@ -2630,10 +2777,13 @@
 
     function applyStoreBranding() {
       const s = storePayload.settings || {};
-      const name = s.storeName || 'vaping.banjarmasin';
+      const name = sanitizeLegacyStoreText(s.storeName, 'vaping.banjarmasin');
       document.title = `Order Online — ${name}`;
       document.getElementById('storeNameHeading').textContent = name;
-      document.getElementById('storeSubHeading').textContent = s.storeTagline || 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis';
+      document.getElementById('storeSubHeading').textContent = sanitizeLegacyStoreText(
+        s.storeTagline,
+        'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis'
+      );
 
       const logoUrl = s.appLogoDataUrl || sbConfig.logoDataUrl || '';
       if (logoUrl) {
@@ -2646,13 +2796,19 @@
           </svg>`;
       }
 
-      const addrText = s.storeAddress || 'Banjarmasin, Kalimantan Selatan (Alamat detail belum diatur admin).';
+      const addrText = sanitizeLegacyStoreText(
+        s.storeAddress,
+        'Banjarmasin, Kalimantan Selatan (Alamat detail belum diatur admin).'
+      );
       document.getElementById('storeAddressDisplay').textContent = addrText;
 
-      const noteText = s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter || 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.';
+      const noteText = sanitizeLegacyStoreText(
+        s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter,
+        'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'
+      );
       document.getElementById('storeNoteDisplay').textContent = noteText;
 
-      const gpsUrl = s.storeGpsUrl || sbConfig.storeGpsUrl || (s.storeAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.storeAddress)}` : '');
+      const gpsUrl = s.storeGpsUrl || sbConfig.storeGpsUrl || (s.storeAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addrText)}` : '');
       const gpsBtn = document.getElementById('storeGpsLinkBtn');
       const gpsCoordEl = document.getElementById('storeGpsCoordText');
       if (gpsUrl) {
@@ -2881,7 +3037,7 @@
         const waNum = normalizeWaNumber(storePayload.settings?.storePhone || sbConfig.storeWaNumber || '');
         const itemsText = (o.items || []).map(i => `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 1))})`).join('\n');
         const waMessage = encodeURIComponent(
-          `Halo admin ${storePayload.settings?.storeName || 'vaping.banjarmasin'}, saya mau konfirmasi order:\n` +
+          `Halo admin ${sanitizeLegacyStoreText(storePayload.settings?.storeName, 'vaping.banjarmasin')}, saya mau konfirmasi order:\n` +
           `ID Order: ${o.id}\n` +
           `Nama Vaper: ${o.customerName}\n` +
           `No. HP/WA: ${o.customerPhone || '-'}\n` +
@@ -2961,7 +3117,7 @@
       if (!grid) return;
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada liquid, pod, atau device yang cocok dengan pencarianmu.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada liquid, pod, atau device di katalog vaping.banjarmasin.</div>`;
         return;
       }
 
@@ -3195,6 +3351,9 @@
       document.getElementById('custGpsBadge').classList.add('hidden');
     }
 
+    // =========================================================================
+    // MUAT DATA & PENGATURAN CLOUD (TIDAK PERNAH MENGAMBIL STORE KEY LAMA)
+    // =========================================================================
     async function loadStoreDataFromSupabase(showFeedback = false) {
       const client = getClient();
       if (!client) {
@@ -3207,8 +3366,13 @@
       }
 
       try {
-        let activeStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
-        let { data, error } = await client
+        const activeStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
+        if (sbConfig.storeKey !== activeStoreKey) {
+          sbConfig.storeKey = activeStoreKey;
+          try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+        }
+
+        const { data, error } = await client
           .from('kasir_cloud_state')
           .select('*')
           .eq('store_key', activeStoreKey)
@@ -3216,36 +3380,8 @@
 
         if (error) throw error;
 
-        let normalizedPayload = data ? unwrapCloudPayload(data.payload ?? data) : null;
-        const hasProductsInRow = normalizedPayload && extractProductsFromPayload(normalizedPayload).length > 0;
-
-        if (!data || !normalizedPayload || !hasProductsInRow) {
-          const { data: allRows, error: listErr } = await client
-            .from('kasir_cloud_state')
-            .select('*')
-            .limit(15);
-
-          if (!listErr && Array.isArray(allRows) && allRows.length > 0) {
-            const bestRow =
-              allRows.find(r => r && extractProductsFromPayload(r.payload ?? r).length > 0) ||
-              allRows.find(r => r && (r.payload || r.products)) ||
-              allRows[0];
-
-            if (bestRow) {
-              data = bestRow;
-              normalizedPayload = unwrapCloudPayload(bestRow.payload ?? bestRow);
-              if (bestRow.store_key) {
-                activeStoreKey = String(bestRow.store_key).trim();
-                if (sbConfig.storeKey !== activeStoreKey) {
-                  sbConfig.storeKey = activeStoreKey;
-                  try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
-                }
-              }
-            }
-          }
-        }
-
-        if (data && normalizedPayload) {
+        if (data) {
+          const normalizedPayload = unwrapCloudPayload(data.payload ?? data);
           const rawOrders = extractAllOrdersFromPayload(normalizedPayload);
           const incomingProducts = extractProductsFromPayload(normalizedPayload);
           const rawCustomers = Array.isArray(normalizedPayload.customers)
@@ -3264,9 +3400,18 @@
 
           checkOrderStatusUpdates(incomingOrders);
 
+          const incomingSettings = (normalizedPayload.settings && typeof normalizedPayload.settings === 'object')
+            ? normalizedPayload.settings
+            : {};
+
           const mergedSettings = {
             ...storePayload.settings,
-            ...(normalizedPayload.settings || {})
+            ...incomingSettings,
+            storeName: sanitizeLegacyStoreText(incomingSettings.storeName || storePayload.settings.storeName, 'vaping.banjarmasin'),
+            storeAddress: sanitizeLegacyStoreText(incomingSettings.storeAddress || storePayload.settings.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
+            storeNote: sanitizeLegacyStoreText(incomingSettings.storeNote || storePayload.settings.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
+            closedMessage: sanitizeLegacyStoreText(incomingSettings.closedMessage || storePayload.settings.closedMessage, 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.'),
+            qrisMerchant: sanitizeLegacyStoreText(incomingSettings.qrisMerchant || storePayload.settings.qrisMerchant, 'VAPING BANJARMASIN')
           };
 
           storePayload = {
@@ -3275,7 +3420,7 @@
             products: incomingProducts,
             customers: incomingCustomers,
             onlineOrders: incomingOrders,
-            orders: Array.isArray(normalizedPayload.orders) ? incomingOrders : incomingOrders,
+            orders: incomingOrders,
             settings: mergedSettings
           };
 
@@ -3289,13 +3434,20 @@
           renderAdminTransactionsManager();
           syncMemberLookupByPhone();
           setConnectionBadge(`Cloud: ${activeStoreKey} (${incomingProducts.length})`, 'ok');
-          if (showFeedback) showToast('✅ Stok Tersinkron', `Terhubung ke "${activeStoreKey}" (${incomingProducts.length} item vape ready).`);
+          if (showFeedback) showToast('✅ Stok & Pengaturan Tersinkron', `Terhubung ke "${activeStoreKey}" (${incomingProducts.length} item vape ready).`);
         } else {
-          setConnectionBadge(`Kosong (${activeStoreKey})`, 'warn');
+          // Inisialisasi baris bersih di Supabase khusus vaping.banjarmasin agar semua device langsung sinkron
+          await persistSettingsToSupabase(storePayload.settings, false);
+          applyStoreBranding();
+          applyThemeAppearance();
+          applyPointsFeatureVisibility();
+          applyStoreHoursState();
+          renderMyOrders();
+          renderAdminTransactionsManager();
+          setConnectionBadge(`Cloud: ${activeStoreKey} (Siap)`, 'ok');
           if (showFeedback) {
-            showToast('⚠️ Data Kosong', `Baris "${activeStoreKey}" belum punya data di kasir_cloud_state.`, true);
+            showToast('✅ Store Baru Siap', `Baris "${activeStoreKey}" diinisialisasi bersih untuk vaping.banjarmasin.`);
           }
-          renderCatalog();
         }
       } catch (err) {
         console.error('Supabase load error:', err);
@@ -3384,35 +3536,16 @@
       if (btn) btn.disabled = true;
 
       try {
-        let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
-        let { data: latestRow, error: readErr } = await client
+        const targetStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
+        sbConfig.storeKey = targetStoreKey;
+
+        const { data: latestRow, error: readErr } = await client
           .from('kasir_cloud_state')
           .select('*')
           .eq('store_key', targetStoreKey)
           .maybeSingle();
 
         if (readErr) throw readErr;
-
-        if (!latestRow || (!latestRow.payload && !latestRow.products)) {
-          const { data: fallbackRows } = await client
-            .from('kasir_cloud_state')
-            .select('*')
-            .limit(10);
-          if (Array.isArray(fallbackRows) && fallbackRows.length > 0) {
-            const matchedRow =
-              fallbackRows.find(r => r && extractProductsFromPayload(r.payload ?? r).length > 0) ||
-              fallbackRows.find(r => r && (r.payload || r.products)) ||
-              fallbackRows[0];
-            if (matchedRow) {
-              latestRow = matchedRow;
-              if (matchedRow.store_key) {
-                targetStoreKey = String(matchedRow.store_key).trim();
-                sbConfig.storeKey = targetStoreKey;
-                try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
-              }
-            }
-          }
-        }
 
         const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
         const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object')

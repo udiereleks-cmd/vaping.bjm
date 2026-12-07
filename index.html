@@ -2014,6 +2014,10 @@
                   <span>📷</span>
                   <input type="file" accept="image/*" onchange="handleDevProfilePhotoUpload(event)" class="hidden" />
                 </label>
+                <button id="btnResetDevProfilePhoto" type="button" onclick="resetDevProfilePhoto()" title="Kembalikan ke Foto Bawaan"
+                  class="hidden absolute -bottom-1.5 -left-1.5 w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-[11px] font-black shadow-md cursor-pointer border-2 border-[var(--bg-surface)] active:scale-95 transition">
+                  ↺
+                </button>
               </div>
               <div class="min-w-0 space-y-0.5">
                 <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent-soft text-[10px] font-black uppercase tracking-widest text-accent">
@@ -2098,7 +2102,7 @@
               <ol class="list-decimal pl-4 space-y-1.5 m-0 text-[var(--text-secondary)]">
                 <li><b>Login Admin &amp; Ganti PIN:</b> Ketuk <code>🧾 Kasir</code> di atas → masukkan PIN <code>1234</code> → buka <b>🎨 Setingan</b> dan ganti PIN Admin demi keamanan owner.</li>
                 <li><b>Atur Identitas &amp; QRIS Dinamis:</b> Di menu <b>🎨 Setingan</b>, isi Nama Store (<code>vaping.banjarmasin</code>), No. WA, Alamat, serta tempel/upload gambar <b>QRIS Statis Store</b> agar nominal otomatis muncul saat checkout QRIS Dinamis.</li>
-                <li><b>Input Katalog Produk Ritel &amp; Grosir:</b> Buka menu <b>💨 Produk → + Produk</b> (atau impor via Excel). Isi <b>Harga Ecer</b> (untuk vaper satuan) dan <b>Harga Grosir + Min. Grosir</b> (misal beli minimal 3 atau 5 botol/pcs otomatis dapat harga grosir).</li>
+                <li><b>Input Katalog Produk Ritel &amp; Grosir:</b> Buka menu <b>💨 Produk → + Produk</b> (atau impor via Excel). Isi <b>Harga Ecer</b> (untuk vaper satuan) dan <b>Harga Grosir + Min. Grosir</b> (default <code>5</code> pcs/botol otomatis dapat harga grosir, atau gunakan saklar <b>🏷️ Ecer / Grosir</b> di keranjang kasir untuk harga reseller campur).</li>
                 <li><b>Catat Modal Awal Uang Laci:</b> Buka <b>📊 Laporan → Uang Keluar &amp; Masuk → +</b> → pilih <b>Uang Masuk (Kas Laci Tunai)</b> untuk mencatat modal receh/kembalian awal laci pagi hari.</li>
               </ol>
             </div>
@@ -3734,9 +3738,19 @@ create policy "Allow anon read write kasir_cloud_state"
         state.settings.devPhotoDataUrl = dataUrl;
         const img = document.getElementById('devProfilePhotoImg');
         if (img) img.src = dataUrl;
+        document.getElementById('btnResetDevProfilePhoto')?.classList.remove('hidden');
         saveStateToLocal(true);
         showStatusToast('📷 Foto profil pengembang diperbarui!', false);
       });
+    }
+
+    function resetDevProfilePhoto() {
+      state.settings.devPhotoDataUrl = '';
+      const img = document.getElementById('devProfilePhotoImg');
+      if (img) img.src = '1000375687.jpg';
+      document.getElementById('btnResetDevProfilePhoto')?.classList.add('hidden');
+      saveStateToLocal(true);
+      showStatusToast('↺ Foto profil pengembang dikembalikan ke bawaan.', false);
     }
 
     // =========================================================================
@@ -4740,7 +4754,12 @@ create policy "Allow anon read write kasir_cloud_state"
     function sendTextToRawBT(plainText) {
       const encoded = encodeURIComponent(plainText);
       const rawbtUri = `rawbt:${encoded}`;
-      window.location.href = rawbtUri;
+      const a = document.createElement('a');
+      a.href = rawbtUri;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 500);
     }
 
     function printViaRawBT() {
@@ -4800,6 +4819,14 @@ create policy "Allow anon read write kasir_cloud_state"
         const prod = state.products.find(p => p.id === it.productId);
         if (prod) prod.stock = Number(prod.stock || 0) + Number(it.qty || 0);
       });
+      // Rollback poin & total belanja member vaper jika ada
+      if (tx.customerId) {
+        const cust = state.customers.find(c => c.id === tx.customerId);
+        if (cust) {
+          cust.points = Math.max(0, Number(cust.points || 0) - Number(tx.pointsEarned || 0) + Number(tx.pointsUsed || 0));
+          cust.totalSpent = Math.max(0, Number(cust.totalSpent || 0) - Number(tx.total || 0));
+        }
+      }
       state.transactions = state.transactions.filter(t => t.id !== tx.id);
       saveStateToLocal(true);
       closeModal('receiptModal');
@@ -4913,6 +4940,22 @@ create policy "Allow anon read write kasir_cloud_state"
       editReceiptDraft.cashPaid = Math.max(0, Number(document.getElementById('editReceiptCashPaid')?.value || editReceiptDraft.total));
       editReceiptDraft.change = editReceiptDraft.method === 'Kasbon' ? 0 : Math.max(0, editReceiptDraft.cashPaid - editReceiptDraft.total);
       editReceiptDraft.debtRemaining = editReceiptDraft.method === 'Kasbon' ? Math.max(0, editReceiptDraft.total - editReceiptDraft.cashPaid) : 0;
+      editReceiptDraft.updatedAt = new Date().toISOString();
+
+      // Sesuaikan ulang poin & totalSpent member vaper berdasarkan selisih nominal baru
+      if (orig.customerId) {
+        const cust = state.customers.find(c => c.id === orig.customerId);
+        if (cust) {
+          const pointsEnabled = Boolean(state.settings?.pointsEnabled);
+          const earnPerRp = Math.max(100, Number(state.settings?.loyEarnPerRp || 10000));
+          const oldEarned = Number(orig.pointsEarned || 0);
+          const newEarned = pointsEnabled ? Math.floor(Number(editReceiptDraft.total || 0) / earnPerRp) : 0;
+          cust.points = Math.max(0, Number(cust.points || 0) - oldEarned + newEarned);
+          cust.totalSpent = Math.max(0, Number(cust.totalSpent || 0) - Number(orig.total || 0) + Number(editReceiptDraft.total || 0));
+          editReceiptDraft.pointsEarned = newEarned;
+          editReceiptDraft.pointsBalanceAfter = cust.points;
+        }
+      }
 
       state.transactions[idx] = editReceiptDraft;
       saveStateToLocal(true);
@@ -5889,9 +5932,27 @@ create policy "Allow anon read write kasir_cloud_state"
       const list = document.getElementById('pubOrderCartList');
       const totEl = document.getElementById('pubOrderTotalText');
       const floatBar = document.getElementById('pubFloatingOrderBar');
+      const loyBanner = document.getElementById('pubOrderLoyaltyInfoBanner');
+      const ptsBox = document.getElementById('pubOrderPointsPreviewBox');
+      const ptsVal = document.getElementById('pubOrderPointsPreviewVal');
 
       const totalQty = publicOrderCart.reduce((s, i) => s + Number(i.qty || 0), 0);
       const totalRp = publicOrderCart.reduce((s, i) => s + Number(i.unitPrice || 0) * Number(i.qty || 0), 0);
+
+      const pointsEnabled = Boolean(state.settings?.pointsEnabled);
+      const earnPerRp = Math.max(100, Number(state.settings?.loyEarnPerRp || 10000));
+      const ptValRp = Math.max(1, Number(state.settings?.loyPointValueRp || 500));
+      if (loyBanner) {
+        loyBanner.classList.toggle('hidden', !pointsEnabled);
+        if (pointsEnabled) {
+          loyBanner.innerHTML = `<span>⭐ Member Vaper: Belanja <b>${formatRp(earnPerRp)}</b> = <b>1 Poin</b> (Nilai 1 pt = ${formatRp(ptValRp)})</span><span class="text-accent font-black">vaping.banjarmasin</span>`;
+        }
+      }
+      if (ptsBox && ptsVal) {
+        const estPts = pointsEnabled ? Math.floor(totalRp / earnPerRp) : 0;
+        ptsBox.classList.toggle('hidden', !(pointsEnabled && estPts > 0));
+        ptsVal.textContent = `+${estPts} pt`;
+      }
 
       if (totEl) totEl.textContent = formatRp(totalRp);
       if (list) {
@@ -6691,7 +6752,11 @@ create policy "Allow anon read write kasir_cloud_state"
           }
         }
       });
-      return Array.from(map.values());
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = new Date(a.createdAt || a.updatedAt || 0).getTime();
+        const tb = new Date(b.createdAt || b.updatedAt || 0).getTime();
+        return tb - ta;
+      });
     }
 
     async function testSupabaseConnection() {
@@ -6768,17 +6833,21 @@ create policy "Allow anon read write kasir_cloud_state"
       const client = getSupabaseClientInstance();
       if (!client) return;
       const storeKey = state.supabase?.storeKey || DEFAULT_STORE_KEY;
-      try {
-        const { data } = await client.from('kasir_cloud_state').select('payload').eq('store_key', storeKey).maybeSingle();
-        const remotePayload = (data && data.payload) ? data.payload : { ...state };
-        const mergedOrders = mergeById([newOrder], remotePayload.onlineOrders || []);
-        remotePayload.onlineOrders = mergedOrders;
-        await client.from('kasir_cloud_state').upsert({
-          store_key: storeKey,
-          payload: remotePayload,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'store_key' });
-      } catch (_) {}
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const { data } = await client.from('kasir_cloud_state').select('payload').eq('store_key', storeKey).maybeSingle();
+          const remotePayload = (data && data.payload) ? data.payload : { ...state };
+          const mergedOrders = mergeById([newOrder], remotePayload.onlineOrders || []);
+          remotePayload.onlineOrders = mergedOrders;
+          const { error } = await client.from('kasir_cloud_state').upsert({
+            store_key: storeKey,
+            payload: remotePayload,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'store_key' });
+          if (!error) break;
+        } catch (_) {}
+        await new Promise(r => setTimeout(r, 250));
+      }
     }
 
     async function pullFromSupabase(silent = true) {
@@ -6941,6 +7010,7 @@ create policy "Allow anon read write kasir_cloud_state"
       if (state.settings?.devPhotoDataUrl) {
         const devImg = document.getElementById('devProfilePhotoImg');
         if (devImg) devImg.src = state.settings.devPhotoDataUrl;
+        document.getElementById('btnResetDevProfilePhoto')?.classList.remove('hidden');
       }
 
       navigateTo('home');

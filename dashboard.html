@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Al-HAJJ_kasir.pro — Dashboard Cloud Online</title>
+  <title>vaping.banjarmasin — Dashboard Cloud Online</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -189,7 +189,7 @@
 
   <!-- FLOATING SHOW HEADER BUTTON -->
   <div id="floatingExpandHeaderBtn" class="hidden fixed top-2.5 right-3 z-40">
-    <button type="button" onclick="toggleTopHeaderCollapse(false)" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shadow-md flex items-center gap-1.5">
+    <button type="button" onclick="toggleTopHeaderCollapse(false)" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shadow-md flex items-center gap-1.5 cursor-pointer">
       <span>⌄</span>
       <span>Tampilkan Atas</span>
     </button>
@@ -201,19 +201,24 @@
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <div id="headerStoreLogo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg btn-gradient flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-            <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-            <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M9 3h6v4H9V3zm-1 4h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l1-3z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M10 13h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="min-w-0 flex items-center gap-2">
-          <h1 id="headerStoreName" class="text-xs sm:text-sm font-black tracking-tight truncate">Al-HAJJ_kasir.pro</h1>
-          <span id="activeStoreKeyPill" class="hidden sm:inline-block px-2 py-0.5 rounded-lg text-[10px] font-mono-num font-bold dash-pill text-pink-600 dark:text-pink-400 truncate max-w-[130px]">
-            alhajj-store-01
+          <h1 id="headerStoreName" class="text-xs sm:text-sm font-black tracking-tight truncate">vaping.banjarmasin</h1>
+          <span id="activeStoreKeyPill" class="hidden sm:inline-block px-2 py-0.5 rounded-lg text-[10px] font-mono-num font-bold dash-pill text-pink-600 dark:text-pink-400 truncate max-w-[175px]">
+            vaping-banjarmasin-01
           </span>
         </div>
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
+        <a id="btnOpenOrderCatalog" href="order.html?store=vaping-banjarmasin-01" class="hidden md:inline-flex px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill items-center gap-1 text-pink-600 dark:text-pink-400" title="Buka Katalog Order Online vaping.banjarmasin">
+          <span>💨</span>
+          <span>Katalog Order</span>
+        </a>
+
         <div id="sbConnectionBadge" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold flex items-center gap-1.5 dash-pill">
           <span id="sbStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
           <span id="sbStatusLabel">Lokal</span>
@@ -224,21 +229,26 @@
           <span>Auto</span>
         </label>
 
-        <button type="button" onclick="pullCloudData(true)" id="btnPullCloud" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient flex items-center gap-1" title="Ambil data terbaru dari Cloud">
+        <button type="button" onclick="pullCloudData(true)" id="btnPullCloud" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient flex items-center gap-1 cursor-pointer" title="Ambil data terbaru dari Cloud vaping-banjarmasin-01">
           <span id="pullIcon">🔄</span>
           <span class="hidden sm:inline">Pull</span>
         </button>
 
-        <button type="button" onclick="openSupabaseModal()" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill flex items-center gap-1" title="Setelan Koneksi Supabase">
+        <button type="button" onclick="openPrintReportModal()" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill flex items-center gap-1 text-emerald-700 dark:text-emerald-400 border-emerald-500/35 cursor-pointer" title="Cetak Laporan Keuangan (Print Biasa & RawBT)">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">Print Laporan</span>
+        </button>
+
+        <button type="button" onclick="openSupabaseModal()" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill flex items-center gap-1 cursor-pointer" title="Setelan Koneksi Supabase">
           <span>⚙️</span>
           <span class="hidden md:inline">Setelan</span>
         </button>
 
-        <button type="button" onclick="toggleThemeMode()" id="btnQuickTheme" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-bold shrink-0" title="Ganti Tema Terang / Gelap">
+        <button type="button" onclick="toggleThemeMode()" id="btnQuickTheme" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer" title="Ganti Tema Terang / Gelap">
           <span id="themeToggleIcon">🌙</span>
         </button>
 
-        <button type="button" onclick="toggleTopHeaderCollapse(true)" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-black shrink-0" title="Sembunyikan bagian atas">
+        <button type="button" onclick="toggleTopHeaderCollapse(true)" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-black shrink-0 cursor-pointer" title="Sembunyikan bagian atas">
           ⌃
         </button>
       </div>
@@ -249,11 +259,11 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
           <div class="flex items-center gap-1 shrink-0" id="periodButtonsGroup">
-            <button type="button" data-period="today" onclick="setPeriodFilter('today')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient whitespace-nowrap">Hari Ini</button>
-            <button type="button" data-period="7days" onclick="setPeriodFilter('7days')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">7 Hari</button>
-            <button type="button" data-period="month" onclick="setPeriodFilter('month')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">Bulan Ini</button>
-            <button type="button" data-period="all" onclick="setPeriodFilter('all')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">Semua</button>
-            <button type="button" data-period="custom" onclick="setPeriodFilter('custom')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">Tanggal</button>
+            <button type="button" data-period="today" onclick="setPeriodFilter('today')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient whitespace-nowrap cursor-pointer">Hari Ini</button>
+            <button type="button" data-period="7days" onclick="setPeriodFilter('7days')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap cursor-pointer">7 Hari</button>
+            <button type="button" data-period="month" onclick="setPeriodFilter('month')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap cursor-pointer">Bulan Ini</button>
+            <button type="button" data-period="all" onclick="setPeriodFilter('all')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap cursor-pointer">Semua</button>
+            <button type="button" data-period="custom" onclick="setPeriodFilter('custom')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap cursor-pointer">Tanggal</button>
           </div>
 
           <div id="customDateRangeBox" class="hidden items-center gap-1 text-[10.5px] shrink-0">
@@ -264,7 +274,7 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari nota, produk, pelanggan..." class="dash-input px-2.5 py-1 text-[11px] w-36 sm:w-56" />
+          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari nota, liquid, pod, vaper..." class="dash-input px-2.5 py-1 text-[11px] w-36 sm:w-56" />
         </div>
       </div>
     </div>
@@ -275,15 +285,15 @@
     <div id="unconfiguredBanner" class="hidden dash-card p-3 border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <span>☁️</span>
-        <span>Belum terhubung ke Supabase Cloud. Klik <b>Setelan</b> untuk mengisi URL & Anon Key, atau muat data contoh.</span>
+        <span>Belum terhubung ke Supabase Cloud <b>vaping-banjarmasin-01</b>. Klik <b>Setelan</b> untuk mengatur URL & Anon Key, atau muat data contoh.</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="loadSampleDataset()" class="px-2.5 py-1 rounded-lg dash-pill font-extrabold">🧪 Muat Data Contoh</button>
-        <button type="button" onclick="openSupabaseModal()" class="px-2.5 py-1 rounded-lg btn-gradient font-extrabold">⚙️ Hubungkan Cloud</button>
+        <button type="button" onclick="loadSampleDataset()" class="px-2.5 py-1 rounded-lg dash-pill font-extrabold cursor-pointer">🧪 Muat Data Contoh</button>
+        <button type="button" onclick="openSupabaseModal()" class="px-2.5 py-1 rounded-lg btn-gradient font-extrabold cursor-pointer">⚙️ Hubungkan Cloud</button>
       </div>
     </div>
 
-    <!-- KPI GRID (6 KOLOM SESUAI REKAP LAPORAN & KASIR) -->
+    <!-- KPI GRID (6 KOLOM REKAP KEUANGAN VAPING.BANJARMASIN) -->
     <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
       <!-- 1. Uang Laci (Tunai) -->
       <div class="dash-card p-3 sm:p-3.5 border border-emerald-500/35 flex flex-col justify-between gap-1.5">
@@ -295,7 +305,7 @@
           <div id="kpiDrawerCashNet" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
           <div id="kpiDrawerCashHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Masuk: Rp 0 • Keluar: Rp 0</div>
         </div>
-        <span class="text-[10px] text-[var(--text-muted)]">Kas tunai laci</span>
+        <span class="text-[10px] text-[var(--text-muted)]">Kas tunai laci store</span>
       </div>
 
       <!-- 2. Non-Tunai (QRIS & TF) -->
@@ -308,7 +318,7 @@
           <div id="kpiNonCashTotal" class="text-sm sm:text-base font-black font-mono-num text-sky-600 dark:text-sky-400 truncate leading-tight">Rp 0</div>
           <div id="kpiNonCashSplitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">QRIS: Rp 0 • TF: Rp 0</div>
         </div>
-        <span class="text-[10px] text-[var(--text-muted)]">QRIS & Transfer Bank</span>
+        <span class="text-[10px] text-[var(--text-muted)]">QRIS Dinamis & Transfer</span>
       </div>
 
       <!-- 3. Total Omzet Jual & Transaksi -->
@@ -321,7 +331,7 @@
           <div id="kpiSalesOmzet" class="text-sm sm:text-base font-black font-mono-num text-pink-600 dark:text-pink-400 truncate leading-tight">Rp 0</div>
           <div id="kpiTxCountSub" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">0 nota • Online: 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('sales')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('sales')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 text-left hover:underline cursor-pointer">
           Lihat nota ›
         </button>
       </div>
@@ -336,7 +346,7 @@
           <div id="kpiCashOut" class="text-sm sm:text-base font-black font-mono-num text-rose-600 dark:text-rose-400 truncate leading-tight">Rp 0</div>
           <div id="kpiCashInHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Masuk lain: Rp 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('cashflow')" class="text-[10px] font-extrabold text-rose-600 dark:text-rose-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('cashflow')" class="text-[10px] font-extrabold text-rose-600 dark:text-rose-400 text-left hover:underline cursor-pointer">
           Arus kas ›
         </button>
       </div>
@@ -351,7 +361,7 @@
           <div id="kpiReceivableVal" class="text-xs sm:text-sm font-black font-mono-num text-amber-600 dark:text-amber-400 truncate leading-tight">Piutang: Rp 0</div>
           <div id="kpiSupplierDebtVal" class="text-[10px] text-rose-600 dark:text-rose-400 font-mono-num font-bold truncate mt-0.5">Utang: Rp 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('debts')" class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('debts')" class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 text-left hover:underline cursor-pointer">
           Cek kasbon ›
         </button>
       </div>
@@ -372,13 +382,13 @@
 
     <!-- PEMISAHAN UANG LACI (TUNAI) VS QRIS & TRANSFER BANK -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <!-- KARTU 1: UANG TUNAI DI LACI KASIR -->
+      <!-- KARTU 1: UANG TUNAI DI LACI STORE -->
       <div class="dash-card p-3.5 sm:p-4 border border-emerald-500/35 bg-gradient-to-br from-emerald-500/[0.06] to-transparent space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
               <span>💵</span>
-              <span>UANG TUNAI DI LACI KASIR</span>
+              <span>UANG TUNAI DI LACI VAPING.BANJARMASIN</span>
             </div>
             <div id="drawerCashNetRp" class="text-lg sm:text-xl font-black font-mono-num text-emerald-700 dark:text-emerald-400 mt-1.5">
               Rp 0
@@ -404,13 +414,13 @@
         </div>
       </div>
 
-      <!-- KARTU 2: QRIS & TRANSFER BANK (NON-TUNAI) -->
+      <!-- KARTU 2: QRIS DINAMIS & TRANSFER BANK (NON-TUNAI) -->
       <div class="dash-card p-3.5 sm:p-4 border border-sky-500/35 bg-gradient-to-br from-sky-500/[0.06] to-transparent space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">
-              <span>📱</span>
-              <span>QRIS & TRANSFER BANK (NON-TUNAI)</span>
+              <span>⚡</span>
+              <span>QRIS DINAMIS & TRANSFER BANK (NON-TUNAI)</span>
             </div>
             <div id="digitalNetRp" class="text-lg sm:text-xl font-black font-mono-num text-sky-700 dark:text-sky-400 mt-1.5">
               Rp 0
@@ -443,14 +453,14 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xs sm:text-sm font-extrabold">📈 Tren Omzet vs Pengeluaran Harian</h2>
-            <p class="text-[10px] text-[var(--text-muted)]">Perbandingan arus penjualan masuk dan uang keluar</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Perbandingan arus penjualan vape masuk dan uang keluar store</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <div id="trendChartLegend" class="hidden sm:flex items-center gap-2 text-[10px] font-bold">
               <span class="flex items-center gap-1 text-pink-600 dark:text-pink-400"><span class="w-2 h-2 rounded-full bg-pink-500"></span>Omzet</span>
               <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Keluar</span>
             </div>
-            <button type="button" id="btnToggleTrendChart" onclick="toggleChartCardMinimize('trend')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1">
+            <button type="button" id="btnToggleTrendChart" onclick="toggleChartCardMinimize('trend')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 cursor-pointer">
               <span id="trendMinimizeIcon">−</span>
               <span id="trendMinimizeText">Minimize</span>
             </button>
@@ -465,9 +475,9 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xs sm:text-sm font-extrabold">💳 Metode Pembayaran</h2>
-            <p class="text-[10px] text-[var(--text-muted)]">Tunai, QRIS & Transfer Bank</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Tunai, QRIS Dinamis & Transfer Bank</p>
           </div>
-          <button type="button" id="btnTogglePaymentChart" onclick="toggleChartCardMinimize('payment')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 shrink-0">
+          <button type="button" id="btnTogglePaymentChart" onclick="toggleChartCardMinimize('payment')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 shrink-0 cursor-pointer">
             <span id="paymentMinimizeIcon">−</span>
             <span id="paymentMinimizeText">Minimize</span>
           </button>
@@ -481,32 +491,32 @@
       </div>
     </section>
 
-    <!-- TABS (SESUAI STRUKTUR APLIKASI KASIR) -->
+    <!-- TABS -->
     <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="mainTabsNav">
-      <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient shrink-0">
+      <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient shrink-0 cursor-pointer">
         📊 Ringkasan
       </button>
-      <button type="button" data-maintab="online" onclick="switchMainTab('online')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 flex items-center gap-1">
-        <span>🛍️ Pesanan Online</span>
+      <button type="button" data-maintab="online" onclick="switchMainTab('online')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 flex items-center gap-1 cursor-pointer">
+        <span>🛍️ Order Online</span>
         <span id="tabOnlineNewBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-mono-num">0</span>
       </button>
-      <button type="button" data-maintab="sales" onclick="switchMainTab('sales')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
+      <button type="button" data-maintab="sales" onclick="switchMainTab('sales')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 cursor-pointer">
         🧾 Nota Penjualan
       </button>
-      <button type="button" data-maintab="cashflow" onclick="switchMainTab('cashflow')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
+      <button type="button" data-maintab="cashflow" onclick="switchMainTab('cashflow')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 cursor-pointer">
         💵 Arus Kas & Laci
       </button>
-      <button type="button" data-maintab="debts" onclick="switchMainTab('debts')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
+      <button type="button" data-maintab="debts" onclick="switchMainTab('debts')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 cursor-pointer">
         📒 Piutang & Utang
       </button>
-      <button type="button" data-maintab="products" onclick="switchMainTab('products')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
-        📦 Produk & Stok
+      <button type="button" data-maintab="products" onclick="switchMainTab('products')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 cursor-pointer">
+        💨 Produk & Stok
       </button>
-      <button type="button" data-maintab="opname" onclick="switchMainTab('opname')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
+      <button type="button" data-maintab="opname" onclick="switchMainTab('opname')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 cursor-pointer">
         📋 Stok Opname
       </button>
-      <button type="button" data-maintab="customers" onclick="switchMainTab('customers')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
-        👥 Pelanggan & Poin
+      <button type="button" data-maintab="customers" onclick="switchMainTab('customers')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 cursor-pointer">
+        👥 Member Vaper & Poin
       </button>
     </nav>
 
@@ -515,16 +525,16 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
         <div class="dash-card p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">🛍️ Pesanan Online Terbaru</h3>
-            <button type="button" onclick="switchMainTab('online')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Kelola semua ›</button>
+            <h3 class="text-xs font-extrabold">🛍️ Order Online Terbaru — vaping.banjarmasin</h3>
+            <button type="button" onclick="switchMainTab('online')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline cursor-pointer">Kelola semua ›</button>
           </div>
           <div id="overviewRecentOnlineList" class="space-y-1.5"></div>
         </div>
 
         <div class="dash-card p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">⚠️ Stok Menipis & Produk Terlaris</h3>
-            <button type="button" onclick="switchMainTab('products')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Lihat stok ›</button>
+            <h3 class="text-xs font-extrabold">⚠️ Stok Liquid & Coil Menipis</h3>
+            <button type="button" onclick="switchMainTab('products')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline cursor-pointer">Lihat stok ›</button>
           </div>
           <div id="overviewStockAlertsList" class="space-y-1.5"></div>
         </div>
@@ -535,7 +545,7 @@
     <section id="tab-online" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs sm:text-sm font-extrabold">🛍️ Daftar Pesanan Online Masuk</h3>
+          <h3 class="text-xs sm:text-sm font-extrabold">🛍️ Daftar Order Online Masuk — vaping.banjarmasin</h3>
           <span id="onlineSummaryPill" class="px-2.5 py-0.5 rounded-full dash-pill text-[10px] font-mono-num font-bold">0 order</span>
         </div>
         <div id="onlineOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
@@ -546,11 +556,11 @@
     <section id="tab-sales" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs sm:text-sm font-extrabold">🧾 Riwayat Nota Penjualan</h3>
+          <h3 class="text-xs sm:text-sm font-extrabold">🧾 Riwayat Nota Penjualan Store</h3>
           <select id="salesMethodFilter" onchange="renderDashboard()" class="dash-input px-2.5 py-1 text-[11px] font-extrabold">
             <option value="Semua">Semua Metode</option>
             <option value="Tunai">💵 Tunai (Laci)</option>
-            <option value="QRIS">📱 QRIS</option>
+            <option value="QRIS">⚡ QRIS Dinamis</option>
             <option value="Transfer">🏦 Transfer Bank</option>
             <option value="Kasbon">📝 Kasbon / Piutang</option>
           </select>
@@ -579,14 +589,14 @@
       <div class="dash-card p-3.5 space-y-3">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold">👤 Piutang Kasbon Pelanggan</h3>
+            <h3 class="text-xs sm:text-sm font-extrabold">👤 Piutang Kasbon Vaper</h3>
             <span id="debtsReceivableBadge" class="px-2.5 py-0.5 rounded-full dash-pill text-[10px] font-mono-num font-bold">Rp 0</span>
           </div>
           <div id="receivablesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
         </div>
         <div class="space-y-2 pt-2.5 border-t border-[var(--border-soft)]">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold">🚚 Utang Supplier / Kulakan</h3>
+            <h3 class="text-xs sm:text-sm font-extrabold">🚚 Utang Distributor / Restock Vape</h3>
             <span id="debtsSupplierBadge" class="px-2.5 py-0.5 rounded-full dash-pill text-[10px] font-mono-num font-bold">Rp 0</span>
           </div>
           <div id="supplierDebtsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
@@ -597,7 +607,7 @@
     <!-- TAB 5: PRODUK & STOK -->
     <section id="tab-products" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
-        <h3 class="text-xs sm:text-sm font-extrabold">📦 Katalog Produk & Sisa Stok</h3>
+        <h3 class="text-xs sm:text-sm font-extrabold">💨 Katalog Liquid, Device, Pod & Sisa Stok</h3>
         <div id="productsStockGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
       </div>
     </section>
@@ -616,10 +626,10 @@
       </div>
     </section>
 
-    <!-- TAB 7: PELANGGAN & POIN -->
+    <!-- TAB 7: MEMBER VAPER & POIN -->
     <section id="tab-customers" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
-        <h3 class="text-xs sm:text-sm font-extrabold">👥 Daftar Pelanggan & Poin Loyalitas</h3>
+        <h3 class="text-xs sm:text-sm font-extrabold">👥 Daftar Member Vaper & Poin Loyalitas</h3>
         <div id="customersListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
     </section>
@@ -630,8 +640,8 @@
   <div id="supabaseSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="dash-card w-full max-w-md p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b border-[var(--border-soft)] pb-2">
-        <h3 class="text-sm font-black">⚙️ Setelan Koneksi Supabase Cloud</h3>
-        <button type="button" onclick="closeSupabaseModal()" class="px-2 py-0.5 rounded-lg dash-pill font-extrabold">✕</button>
+        <h3 class="text-sm font-black">⚙️ Setelan Cloud — vaping.banjarmasin</h3>
+        <button type="button" onclick="closeSupabaseModal()" class="px-2 py-0.5 rounded-lg dash-pill font-extrabold cursor-pointer">✕</button>
       </div>
 
       <div class="space-y-2">
@@ -645,8 +655,8 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Store Key</label>
-            <input id="modalStoreKey" type="text" placeholder="alhajj-store-01" class="w-full dash-input px-3 py-2 font-mono-num font-bold" />
+            <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Store Key (Terkunci Store)</label>
+            <input id="modalStoreKey" type="text" placeholder="vaping-banjarmasin-01" class="w-full dash-input px-3 py-2 font-mono-num font-bold" />
           </div>
           <div>
             <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Tema Warna Latar</label>
@@ -660,35 +670,112 @@
       </div>
 
       <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border-soft)]">
-        <button type="button" onclick="closeSupabaseModal()" class="px-3.5 py-2 rounded-xl dash-pill font-extrabold">Batal</button>
-        <button type="button" onclick="saveSupabaseModalConfig()" class="px-4 py-2 rounded-xl btn-gradient font-extrabold">💾 Simpan & Hubungkan</button>
+        <button type="button" onclick="closeSupabaseModal()" class="px-3.5 py-2 rounded-xl dash-pill font-extrabold cursor-pointer">Batal</button>
+        <button type="button" onclick="saveSupabaseModalConfig()" class="px-4 py-2 rounded-xl btn-gradient font-extrabold cursor-pointer">💾 Simpan & Hubungkan</button>
       </div>
     </div>
   </div>
 
+  <!-- MODAL PRINT LAPORAN (PRINT BIASA & JEMBATAN RAWBT) -->
+  <div id="printReportModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="dash-card w-full max-w-lg p-4 space-y-3 text-xs max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-[var(--border-soft)] pb-2 shrink-0">
+        <div>
+          <h3 class="text-sm font-black">🖨️ Cetak Laporan — vaping.banjarmasin</h3>
+          <p class="text-[10px] text-[var(--text-muted)]">Pilih jenis laporan, lebar kertas, lalu cetak biasa atau via jembatan RawBT</p>
+        </div>
+        <button type="button" onclick="closePrintReportModal()" class="px-2.5 py-1 rounded-lg dash-pill font-extrabold cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 shrink-0">
+        <div>
+          <label class="block text-[10px] font-bold text-[var(--text-muted)] mb-1">Jenis Laporan</label>
+          <select id="printReportType" onchange="refreshPrintPreview()" class="w-full dash-input px-2.5 py-1.5 font-extrabold text-[11px]">
+            <option value="summary">📊 Rekap Keuangan & Laci</option>
+            <option value="sales">🧾 Rekap + Daftar Nota</option>
+            <option value="cashflow">💵 Rekap + Arus Kas</option>
+            <option value="stock">💨 Laporan Sisa Stok</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-[var(--text-muted)] mb-1">Lebar Kertas</label>
+          <select id="printPaperWidth" onchange="refreshPrintPreview()" class="w-full dash-input px-2.5 py-1.5 font-extrabold text-[11px]">
+            <option value="58">Thermal 58mm (32 kar)</option>
+            <option value="80">Thermal 80mm (48 kar)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-[var(--text-muted)] mb-1">Periode Aktif</label>
+          <div id="printActivePeriodBadge" class="w-full dash-pill px-2.5 py-1.5 rounded-xl font-mono-num font-bold text-[11px] truncate text-pink-600 dark:text-pink-400">
+            Hari Ini
+          </div>
+        </div>
+      </div>
+
+      <!-- PREVIEW STRUK THERMAL -->
+      <div class="flex-1 min-h-0 overflow-y-auto rounded-xl border border-[var(--border-soft)] bg-slate-950 text-emerald-300 p-3">
+        <pre id="printReportPreviewText" class="font-mono-num text-[11px] leading-snug whitespace-pre overflow-x-auto select-all"></pre>
+      </div>
+
+      <!-- TOMBOL AKSI CETAK -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[var(--border-soft)] shrink-0">
+        <button type="button" onclick="copyReportTextToClipboard()" class="px-3 py-2 rounded-xl dash-pill font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>📋</span>
+          <span>Salin Teks</span>
+        </button>
+        <button type="button" onclick="executeStandardPrintReport()" class="px-3 py-2 rounded-xl dash-pill border-sky-500/40 text-sky-700 dark:text-sky-300 font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>🖨️</span>
+          <span>Print Biasa</span>
+        </button>
+        <button type="button" onclick="executeRawBtPrintReport()" class="px-3 py-2 rounded-xl btn-gradient font-extrabold flex items-center justify-center gap-1.5 shadow-md cursor-pointer">
+          <span>📲</span>
+          <span>Jembatan RawBT</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IFRAME TERSEMBUNYI UNTUK PRINT BIASA TANPA POPUP BLOCK -->
+  <iframe id="standardPrintFrame" class="hidden w-0 h-0 border-0"></iframe>
+
   <script>
-    const DASH_CONFIG_KEY = 'alhajj_dashboard_cloud_cfg_v2';
-    const MAIN_POS_STORAGE_KEY = 'alhajj_kasir_pro_sb_v1';
+    // Namespace khusus vaping.banjarmasin (bersih total dari bekas toko sembako lama)
+    const DASH_CONFIG_KEY = 'vaping_bjm_dashboard_cloud_cfg_v1';
+    const MAIN_POS_STORAGE_KEY = 'vaping_bjm_kasir_pro_sb_v1';
+    const ORDER_PAGE_CFG_KEY = 'vaping_bjm_order_admin_cfg_v1';
+
+    const DEFAULT_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
+    const DEFAULT_STORE_KEY = 'vaping-banjarmasin-01';
+    const LEGACY_STORE_KEY = 'alhajj-store-01';
 
     let cfg = {
-      sbUrl: '',
-      sbKey: '',
-      storeKey: 'alhajj-store-01',
+      sbUrl: DEFAULT_SUPABASE_URL,
+      sbKey: DEFAULT_SUPABASE_ANON_KEY,
+      storeKey: DEFAULT_STORE_KEY,
       autoSync: true,
       darkMode: false,
       bgTheme: 'aurora'
     };
 
-    let storeData = {
-      settings: { storeName: 'Al-HAJJ_kasir.pro' },
-      products: [],
-      transactions: [],
-      cashflow: [],
-      supplierDebts: [],
-      customers: [],
-      onlineOrders: [],
-      opnameLogs: []
-    };
+    function createEmptyStoreState() {
+      return {
+        settings: {
+          storeName: 'vaping.banjarmasin',
+          storeAddress: 'Banjarmasin, Kalimantan Selatan',
+          storePhone: ''
+        },
+        products: [],
+        transactions: [],
+        cashflow: [],
+        supplierDebts: [],
+        customers: [],
+        onlineOrders: [],
+        opnameLogs: []
+      };
+    }
+
+    let storeData = createEmptyStoreState();
 
     let currentPeriod = 'today';
     let currentTab = 'overview';
@@ -698,11 +785,10 @@
 
     // =========================================================================
     // HELPER KLASIFIKASI PEMBAYARAN: UANG LACI (TUNAI) VS QRIS, TRANSFER & KASBON
-    // (Selaras 100% dengan fungsi classifyPaymentChannel di Al-HAJJ_kasir.pro)
     // =========================================================================
     function classifyPaymentChannel(rawMethod) {
       const m = String(rawMethod || '').trim().toLowerCase();
-      if (!m || m.includes('tunai') || m === 'cash' || m === 'cod') return 'cash';
+      if (!m || m.includes('tunai') || m === 'cash' || m.includes('cod') || m.includes('store')) return 'cash';
       if (m.includes('kasbon') || m.includes('piutang') || m.includes('utang') || m.includes('tempo')) return 'kasbon';
       if (m.includes('qris')) return 'qris';
       if (m.includes('transfer') || m === 'tf' || m.includes('bank') || m.includes('debit') || m.includes('edc') || m.includes('non')) return 'transfer';
@@ -749,13 +835,54 @@
       setTimeout(() => el.remove(), 3200);
     }
 
+    function unwrapCloudPayload(rawPayload) {
+      if (!rawPayload) return {};
+      let obj = rawPayload;
+      if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (_) { return {}; }
+      }
+      if (!obj || typeof obj !== 'object') return {};
+      const nested = obj.state || obj.cloudState || obj.storeData || obj.payload || obj.data;
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        return { ...obj, ...nested };
+      }
+      return obj;
+    }
+
     // =========================================================================
-    // INISIALISASI CONFIG & URL PARAMS (?sb_url=...&sb_key=...&store_key=...)
+    // INISIALISASI CONFIG & PEMBERSIHAN JEJAK TOKO LAMA
     // =========================================================================
+    function purgeLegacyStoreCache() {
+      try {
+        ['alhajj_dashboard_cloud_cfg_v2', 'alhajj_kasir_pro_sb_v1', 'alhajj_order_admin_locked_cfg_v2'].forEach(k => {
+          localStorage.removeItem(k);
+        });
+      } catch (_) {}
+    }
+
+    function sanitizeStoreKey(rawKey) {
+      const trimmed = String(rawKey || '').trim();
+      if (!trimmed || trimmed === LEGACY_STORE_KEY) return DEFAULT_STORE_KEY;
+      return trimmed;
+    }
+
     function initConfigAndData() {
+      purgeLegacyStoreCache();
+
       try {
         const savedCfg = JSON.parse(localStorage.getItem(DASH_CONFIG_KEY) || '{}');
         cfg = { ...cfg, ...savedCfg };
+      } catch (_) {}
+
+      // Sinkronkan hanya dari namespace vaping.banjarmasin
+      try {
+        const orderPageCfg = JSON.parse(localStorage.getItem(ORDER_PAGE_CFG_KEY) || '{}');
+        if (orderPageCfg.url && !cfg.sbUrl) cfg.sbUrl = orderPageCfg.url;
+        if (orderPageCfg.anonKey && !cfg.sbKey) cfg.sbKey = orderPageCfg.anonKey;
+        if (orderPageCfg.storeKey) cfg.storeKey = sanitizeStoreKey(orderPageCfg.storeKey);
+        if (orderPageCfg.logoDataUrl) {
+          storeData.settings.appLogoDataUrl = orderPageCfg.logoDataUrl;
+        }
       } catch (_) {}
 
       try {
@@ -764,16 +891,25 @@
           storeData = { ...storeData, ...mainRaw };
           if (mainRaw.supabase?.url && !cfg.sbUrl) cfg.sbUrl = mainRaw.supabase.url;
           if (mainRaw.supabase?.anonKey && !cfg.sbKey) cfg.sbKey = mainRaw.supabase.anonKey;
-          if (mainRaw.supabase?.storeKey) cfg.storeKey = mainRaw.supabase.storeKey;
+          if (mainRaw.supabase?.storeKey) cfg.storeKey = sanitizeStoreKey(mainRaw.supabase.storeKey);
         }
       } catch (_) {}
 
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('sb_url')) cfg.sbUrl = params.get('sb_url');
-      if (params.get('sb_key')) cfg.sbKey = params.get('sb_key');
-      if (params.get('store_key')) cfg.storeKey = params.get('store_key');
-      if (params.get('store_name')) storeData.settings.storeName = params.get('store_name');
+      cfg.sbUrl = (cfg.sbUrl || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, '');
+      cfg.sbKey = (cfg.sbKey || DEFAULT_SUPABASE_ANON_KEY).trim();
+      cfg.storeKey = sanitizeStoreKey(cfg.storeKey);
 
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('sb_url')) cfg.sbUrl = params.get('sb_url').trim().replace(/\/+$/, '');
+      if (params.get('sb_key')) cfg.sbKey = params.get('sb_key').trim();
+      if (params.get('store_key') || params.get('store')) {
+        cfg.storeKey = sanitizeStoreKey(params.get('store_key') || params.get('store'));
+      }
+      if (params.get('store_name')) storeData.settings.storeName = params.get('store_name').trim();
+
+      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+
+      updateOrderCatalogLink();
       applyThemeAndHeader();
       updateConnectionBadge();
 
@@ -786,14 +922,41 @@
       }
     }
 
+    function updateOrderCatalogLink() {
+      const orderBtn = document.getElementById('btnOpenOrderCatalog');
+      if (!orderBtn) return;
+      const q = new URLSearchParams();
+      if (cfg.sbUrl && cfg.sbUrl !== DEFAULT_SUPABASE_URL) q.set('sb_url', cfg.sbUrl);
+      if (cfg.sbKey && cfg.sbKey !== DEFAULT_SUPABASE_ANON_KEY) q.set('sb_key', cfg.sbKey);
+      q.set('store', cfg.storeKey || DEFAULT_STORE_KEY);
+      orderBtn.href = `order.html?${q.toString()}`;
+    }
+
     function applyThemeAndHeader() {
       document.documentElement.classList.toggle('dark', Boolean(cfg.darkMode));
       document.documentElement.setAttribute('data-theme', cfg.darkMode ? 'dark' : 'light');
       document.documentElement.setAttribute('data-bg-theme', cfg.bgTheme || 'aurora');
       document.getElementById('themeToggleIcon').textContent = cfg.darkMode ? '☀️' : '🌙';
-      document.getElementById('headerStoreName').textContent = storeData.settings?.storeName || 'Al-HAJJ_kasir.pro';
-      document.getElementById('activeStoreKeyPill').textContent = cfg.storeKey || 'alhajj-store-01';
+
+      const storeName = storeData.settings?.storeName || 'vaping.banjarmasin';
+      document.title = `${storeName} — Dashboard Cloud Online`;
+      document.getElementById('headerStoreName').textContent = storeName;
+      document.getElementById('activeStoreKeyPill').textContent = cfg.storeKey || DEFAULT_STORE_KEY;
       document.getElementById('autoSyncToggle').checked = Boolean(cfg.autoSync);
+
+      const logoEl = document.getElementById('headerStoreLogo');
+      const logoUrl = storeData.settings?.appLogoDataUrl || '';
+      if (logoEl) {
+        if (logoUrl) {
+          logoEl.innerHTML = `<img src="${logoUrl}" alt="Logo Store" class="w-full h-full object-cover" />`;
+        } else {
+          logoEl.innerHTML = `
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+              <path d="M9 3h6v4H9V3zm-1 4h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l1-3z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M10 13h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`;
+        }
+      }
     }
 
     function toggleThemeMode() {
@@ -830,7 +993,8 @@
     }
 
     // =========================================================================
-    // SUPABASE CLOUD SYNC
+    // SUPABASE CLOUD SYNC — KHUSUS & TERKUNCI PADA BARIS vaping-banjarmasin-01
+    // (TANPA FALLBACK KE BARIS TOKO LAIN + AUTO INISIALISASI BARIS BARU)
     // =========================================================================
     function updateConnectionBadge() {
       const dot = document.getElementById('sbStatusDot');
@@ -844,30 +1008,82 @@
       }
     }
 
+    async function initializeDedicatedStoreRow(client, activeKey) {
+      const freshPayload = createEmptyStoreState();
+      const nowIso = new Date().toISOString();
+      const { data: insertedRow, error: upsertErr } = await client
+        .from('kasir_cloud_state')
+        .upsert(
+          {
+            store_key: activeKey,
+            payload: freshPayload,
+            updated_at: nowIso
+          },
+          { onConflict: 'store_key' }
+        )
+        .select('*')
+        .maybeSingle();
+
+      if (upsertErr) throw upsertErr;
+      return insertedRow || { store_key: activeKey, payload: freshPayload };
+    }
+
     async function pullCloudData(showFeedback = false) {
       if (!cfg.sbUrl || !cfg.sbKey || !window.supabase) {
         if (showFeedback) showToast('Atur Supabase URL & Anon Key terlebih dahulu', true);
         return;
       }
       try {
-        const client = window.supabase.createClient(cfg.sbUrl, cfg.sbKey);
-        const { data, error } = await client
+        const client = window.supabase.createClient(cfg.sbUrl, cfg.sbKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+
+        const activeKey = sanitizeStoreKey(cfg.storeKey);
+        cfg.storeKey = activeKey;
+
+        // Ambil HANYA baris milik store_key aktif (vaping-banjarmasin-01), tanpa fallback ke baris toko lain
+        let { data, error } = await client
           .from('kasir_cloud_state')
-          .select('payload')
-          .eq('store_key', cfg.storeKey || 'alhajj-store-01')
+          .select('*')
+          .eq('store_key', activeKey)
           .maybeSingle();
 
         if (error) throw error;
-        if (data && data.payload) {
-          storeData = { ...storeData, ...data.payload };
+
+        // Jika baris vaping-banjarmasin-01 belum ada di Supabase, inisialisasi baris kosong khusus toko ini
+        if (!data || !data.payload) {
+          data = await initializeDedicatedStoreRow(client, activeKey);
+          storeData = createEmptyStoreState();
+          localStorage.setItem(MAIN_POS_STORAGE_KEY, JSON.stringify(storeData));
           applyThemeAndHeader();
           renderDashboard();
-          if (showFeedback) showToast('✅ Data terbaru berhasil ditarik dari Cloud');
-        } else if (showFeedback) {
-          showToast('Data Cloud masih kosong untuk Store Key ini');
+          if (showFeedback) {
+            showToast(`✨ Baris baru "${activeKey}" berhasil diinisialisasi di Cloud`);
+          }
+          return;
         }
+
+        const unwrapped = unwrapCloudPayload(data.payload);
+        const mergedOnline = Array.isArray(unwrapped.onlineOrders)
+          ? unwrapped.onlineOrders
+          : (Array.isArray(unwrapped.orders) ? unwrapped.orders : []);
+
+        storeData = {
+          ...createEmptyStoreState(),
+          ...unwrapped,
+          onlineOrders: mergedOnline,
+          settings: {
+            storeName: 'vaping.banjarmasin',
+            ...(unwrapped.settings || {})
+          }
+        };
+
+        localStorage.setItem(MAIN_POS_STORAGE_KEY, JSON.stringify(storeData));
+        applyThemeAndHeader();
+        renderDashboard();
+        if (showFeedback) showToast(`✅ Data ${activeKey} berhasil ditarik dari Cloud`);
       } catch (err) {
-        if (showFeedback) showToast('Gagal menarik data Cloud: ' + (err.message || 'Cek koneksi'), true);
+        if (showFeedback) showToast('Gagal sinkronisasi Cloud: ' + (err.message || 'Cek koneksi'), true);
       }
     }
 
@@ -887,7 +1103,7 @@
     function openSupabaseModal() {
       document.getElementById('modalSbUrl').value = cfg.sbUrl || '';
       document.getElementById('modalSbKey').value = cfg.sbKey || '';
-      document.getElementById('modalStoreKey').value = cfg.storeKey || 'alhajj-store-01';
+      document.getElementById('modalStoreKey').value = cfg.storeKey || DEFAULT_STORE_KEY;
       document.getElementById('modalBgThemeSelect').value = cfg.bgTheme || 'aurora';
       document.getElementById('supabaseSettingsModal').classList.remove('hidden');
     }
@@ -897,11 +1113,12 @@
     }
 
     function saveSupabaseModalConfig() {
-      cfg.sbUrl = document.getElementById('modalSbUrl').value.trim();
+      cfg.sbUrl = document.getElementById('modalSbUrl').value.trim().replace(/\/+$/, '');
       cfg.sbKey = document.getElementById('modalSbKey').value.trim();
-      cfg.storeKey = document.getElementById('modalStoreKey').value.trim() || 'alhajj-store-01';
+      cfg.storeKey = sanitizeStoreKey(document.getElementById('modalStoreKey').value);
       localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
       closeSupabaseModal();
+      updateOrderCatalogLink();
       updateConnectionBadge();
       applyThemeAndHeader();
       if (cfg.sbUrl && cfg.sbKey) {
@@ -915,40 +1132,40 @@
       const now = new Date();
       const isoNow = now.toISOString();
       storeData = {
-        settings: { storeName: 'Al-HAJJ_kasir.pro (Demo)' },
+        settings: { storeName: 'vaping.banjarmasin (Demo)' },
         products: [
-          { id: 'p1', name: 'Beras Pandan Wangi 5kg', category: 'Sembako', sku: '8991001', stock: 18, unit: 'sak', price: 72000, grosirPrice: 69500, buyPrice: 64000 },
-          { id: 'p2', name: 'Minyak Goreng Kita 2L', category: 'Sembako', sku: '8991002', stock: 4, unit: 'pouch', price: 35000, grosirPrice: 33500, buyPrice: 31000 },
-          { id: 'p3', name: 'Gula Pasir Putih 1kg', category: 'Sembako', sku: '8991003', stock: 25, unit: 'kg', price: 17500, grosirPrice: 16800, buyPrice: 15500 },
-          { id: 'p4', name: 'Telur Ayam Negeri 1kg', category: 'Sembako', sku: '8991004', stock: 3, unit: 'kg', price: 28500, grosirPrice: 27500, buyPrice: 25500 }
+          { id: 'p1', name: 'Oat Drips V1 60ml 3mg', category: 'Liquid Freebase', sku: 'VP1001', stock: 16, unit: 'btl', price: 145000, grosirPrice: 138000, buyPrice: 120000 },
+          { id: 'p2', name: 'Foom Icy Berry Saltnic 30ml 30mg', category: 'Liquid Saltnic', sku: 'VP1002', stock: 4, unit: 'btl', price: 110000, grosirPrice: 103000, buyPrice: 88000 },
+          { id: 'p3', name: 'Oxva Xlim Pro Pod Kit', category: 'Device & Pod', sku: 'VP1003', stock: 9, unit: 'pcs', price: 320000, grosirPrice: 305000, buyPrice: 275000 },
+          { id: 'p4', name: 'Cartridge Oxva Xlim V3 0.6 Ohm', category: 'Cartridge & Coil', sku: 'VP1004', stock: 3, unit: 'pcs', price: 35000, grosirPrice: 32000, buyPrice: 25000 }
         ],
         transactions: [
-          { id: 't1', invoiceNo: 'INV-100101', date: isoNow, cashierName: 'Kasir', customerName: 'Bu Siti Aminah', method: 'Tunai', subtotal: 144000, discount: 0, total: 144000, cashPaid: 150000, change: 6000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 2, price: 72000, buyPrice: 64000 }] },
-          { id: 't2', invoiceNo: 'INV-100102', date: isoNow, cashierName: 'Kasir', customerName: 'Pak Hendra', method: 'QRIS', subtotal: 70000, discount: 0, total: 70000, cashPaid: 70000, change: 0, items: [{ name: 'Minyak Goreng Kita 2L', qty: 2, price: 35000, buyPrice: 31000 }] },
-          { id: 't3', invoiceNo: 'INV-100103', date: isoNow, cashierName: 'Admin', customerName: 'Mbak Rina', method: 'Transfer', subtotal: 85500, discount: 0, total: 85500, cashPaid: 85500, change: 0, items: [{ name: 'Telur Ayam Negeri 1kg', qty: 3, price: 28500, buyPrice: 25500 }] },
-          { id: 't4', invoiceNo: 'INV-100104', date: isoNow, cashierName: 'Kasir', customerName: 'Pak Budi', method: 'Kasbon', subtotal: 35000, discount: 0, total: 35000, cashPaid: 10000, change: 0, items: [{ name: 'Gula Pasir Putih 1kg', qty: 2, price: 17500, buyPrice: 15500 }] }
+          { id: 't1', invoiceNo: 'INV-100101', date: isoNow, cashierName: 'Crew Store', customerName: 'Bro Rian', method: 'Tunai', subtotal: 290000, discount: 0, total: 290000, cashPaid: 300000, change: 10000, items: [{ name: 'Oat Drips V1 60ml 3mg', qty: 2, price: 145000, buyPrice: 120000 }] },
+          { id: 't2', invoiceNo: 'INV-100102', date: isoNow, cashierName: 'Crew Store', customerName: 'Bang Dimas', method: 'QRIS Dinamis', subtotal: 220000, discount: 0, total: 220000, cashPaid: 220000, change: 0, items: [{ name: 'Foom Icy Berry Saltnic 30ml 30mg', qty: 2, price: 110000, buyPrice: 88000 }] },
+          { id: 't3', invoiceNo: 'INV-100103', date: isoNow, cashierName: 'Admin', customerName: 'Mas Fajar', method: 'Transfer', subtotal: 320000, discount: 0, total: 320000, cashPaid: 320000, change: 0, items: [{ name: 'Oxva Xlim Pro Pod Kit', qty: 1, price: 320000, buyPrice: 275000 }] },
+          { id: 't4', invoiceNo: 'INV-100104', date: isoNow, cashierName: 'Crew Store', customerName: 'Bro Rizky', method: 'Kasbon', subtotal: 70000, discount: 0, total: 70000, cashPaid: 20000, change: 0, items: [{ name: 'Cartridge Oxva Xlim V3 0.6 Ohm', qty: 2, price: 35000, buyPrice: 25000 }] }
         ],
         cashflow: [
-          { id: 'c1', date: isoNow, type: 'in', account: 'Tunai', category: 'Modal Laci', amount: 200000, note: 'Modal awal laci kasir pagi' },
-          { id: 'c2', date: isoNow, type: 'out', account: 'Tunai', category: 'Operasional', amount: 25000, note: 'Beli kantong plastik & lakban' },
-          { id: 'c3', date: isoNow, type: 'out', account: 'Transfer', category: 'Kulakan', amount: 150000, note: 'Transfer kulakan air mineral' }
+          { id: 'c1', date: isoNow, type: 'in', account: 'Tunai', category: 'Modal Laci', amount: 300000, note: 'Modal awal laci store pagi' },
+          { id: 'c2', date: isoNow, type: 'out', account: 'Tunai', category: 'Operasional', amount: 35000, note: 'Beli tisu, kapas sample & plastik' },
+          { id: 'c3', date: isoNow, type: 'out', account: 'Transfer', category: 'Restock Vape', amount: 550000, note: 'Transfer restock cartridge & liquid' }
         ],
         supplierDebts: [
-          { id: 'sd1', date: isoNow, supplierName: 'Agen Sembako Jaya', note: 'Faktur Kulakan Beras #88', amount: 500000, paidAmount: 200000, dueDate: getLocalDateKey(new Date(Date.now() + 5 * 86400000)) }
+          { id: 'sd1', date: isoNow, supplierName: 'Distributor Vape Borneo', note: 'Faktur Restock Liquid #88', amount: 1500000, paidAmount: 500000, dueDate: getLocalDateKey(new Date(Date.now() + 5 * 86400000)) }
         ],
         customers: [
-          { id: 'cu1', name: 'Pak Budi', phone: '08123456789', notes: 'Jl. Melati No. 12', points: 25 },
-          { id: 'cu2', name: 'Bu Siti Aminah', phone: '08521122334', notes: 'Komplek Griya Asri', points: 60 }
+          { id: 'cu1', name: 'Bro Rian', phone: '08123456789', notes: 'Banjarmasin Selatan', points: 45 },
+          { id: 'cu2', name: 'Bang Dimas', phone: '08521122334', notes: 'Kayutangi Banjarmasin', points: 80 }
         ],
         onlineOrders: [
-          { id: 'on1', date: isoNow, customerName: 'Ibu Dewi', customerPhone: '08134455667', address: 'Jl. Veteran Blok B', status: 'Baru', paymentMethod: 'QRIS', total: 107000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 1 }, { name: 'Minyak Goreng Kita 2L', qty: 1 }] }
+          { id: 'ORD-881201', date: isoNow, createdAt: isoNow, customerName: 'Bro Andre', customerPhone: '08134455667', address: 'Pickup di Store vaping.banjarmasin', status: 'Baru', paymentMethod: 'QRIS Dinamis', total: 180000, items: [{ name: 'Oat Drips V1 60ml 3mg', qty: 1 }, { name: 'Cartridge Oxva Xlim V3 0.6 Ohm', qty: 1 }] }
         ],
         opnameLogs: [
-          { id: 'op1', date: isoNow, type: 'IN', productName: 'Beras Pandan Wangi 5kg', qty: 10, unitCost: 64000, reason: 'Kulakan pagi', stockAfter: 18 }
+          { id: 'op1', date: isoNow, type: 'IN', productName: 'Oat Drips V1 60ml 3mg', qty: 12, unitCost: 120000, reason: 'Restock batch baru', stockAfter: 16 }
         ]
       };
       renderDashboard();
-      showToast('🧪 Data contoh dimuat — Selaras penuh dengan kolom Al-HAJJ_kasir.pro');
+      showToast('🧪 Data contoh vaping.banjarmasin dimuat');
     }
 
     // =========================================================================
@@ -989,7 +1206,7 @@
       const todayKey = getLocalDateKey(now);
 
       return list.filter(item => {
-        const itemDate = parseSafeDate(item.date);
+        const itemDate = parseSafeDate(item.date || item.createdAt);
         const itemKey = getLocalDateKey(itemDate);
 
         if (currentPeriod === 'today') {
@@ -1024,7 +1241,6 @@
       let totalOmzet = 0;
       let totalHpp = 0;
 
-      // Pemisahan Transaksi Penjualan (sesuai renderReportsModule & renderHomeDashboard di aplikasi kasir)
       let drawerCashSales = 0;
       let drawerCashTrxCount = 0;
       let qrisSalesTotal = 0;
@@ -1059,14 +1275,12 @@
         });
       });
 
-      // Total Piutang Kasbon Aktif & Utang Supplier Aktif (keseluruhan)
       const receivableList = allTxs.filter(t => Math.max(0, (Number(t.total) || 0) - (Number(t.cashPaid) || 0)) > 0);
       const totalReceivable = receivableList.reduce((s, t) => s + Math.max(0, (Number(t.total) || 0) - (Number(t.cashPaid) || 0)), 0);
 
       const activeSupplierDebts = (storeData.supplierDebts || []).filter(d => Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0)) > 0);
       const totalSupplierDebt = activeSupplierDebts.reduce((s, d) => s + Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0)), 0);
 
-      // Pemisahan Arus Kas (Uang Laci Tunai vs Rekening Non-Tunai)
       let drawerCashIn = 0;
       let drawerCashOut = 0;
       let digitalCashIn = 0;
@@ -1130,7 +1344,6 @@
       const onlineOrders = storeData.onlineOrders || [];
       const newOnlineCount = onlineOrders.filter(o => o.status === 'Baru').length;
 
-      // 6 KPI Top Cards (Selaras dengan Laporan Keuangan Al-HAJJ_kasir.pro)
       document.getElementById('kpiDrawerCashNet').textContent = formatRp(m.drawerCashNet);
       document.getElementById('kpiDrawerCashHint').textContent = `Masuk: ${formatRp(m.drawerCashSales + m.drawerCashIn)} • Keluar: ${formatRp(m.drawerCashOut)}`;
 
@@ -1149,21 +1362,18 @@
       document.getElementById('kpiNetProfit').textContent = formatRp(m.netProfit);
       document.getElementById('kpiHppHint').textContent = `HPP: ${formatRp(m.totalHpp)}`;
 
-      // Kartu Pemisahan 1: Uang Tunai di Laci Kasir
       document.getElementById('drawerCashNetRp').textContent = formatRp(m.drawerCashNet);
       document.getElementById('drawerCashTrxBadge').textContent = `${m.drawerCashTrxCount} trx tunai`;
       document.getElementById('drawerCashSalesRp').textContent = formatRp(m.drawerCashSales);
       document.getElementById('drawerCashInRp').textContent = formatRp(m.drawerCashIn);
       document.getElementById('drawerCashOutRp').textContent = formatRp(m.drawerCashOut);
 
-      // Kartu Pemisahan 2: QRIS & Transfer Bank (Non-Tunai)
       document.getElementById('digitalNetRp').textContent = formatRp(m.digitalNetTotal);
       document.getElementById('digitalTrxBadge').textContent = `${m.digitalTrxCount} trx non-tunai`;
       document.getElementById('digitalQrisAllRp').textContent = formatRp(m.qrisSalesTotal);
       document.getElementById('digitalTransferAllRp').textContent = formatRp(m.transferSalesTotal);
       document.getElementById('digitalCashflowNetRp').textContent = formatRp(m.digitalCashflowNet);
 
-      // Badge Order Online
       const onlineBadge = document.getElementById('tabOnlineNewBadge');
       if (onlineBadge) {
         onlineBadge.textContent = newOnlineCount;
@@ -1177,14 +1387,14 @@
           <div class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-extrabold truncate">${escapeHtml(o.customerName)} ${o.customerPhone ? `(${escapeHtml(o.customerPhone)})` : ''}</div>
-              <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(o.date)} • ${escapeHtml(o.paymentMethod || 'Tunai')}</div>
+              <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(o.date || o.createdAt)} • ${escapeHtml(o.paymentMethod || 'COD / Store')}</div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(o.total)}</div>
-              <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">${escapeHtml(o.status)}</span>
+              <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">${escapeHtml(o.status || 'Baru')}</span>
             </div>
           </div>`).join('')
-        : '<div class="text-xs text-[var(--text-muted)] py-3 text-center">Belum ada pesanan online.</div>';
+        : '<div class="text-xs text-[var(--text-muted)] py-3 text-center">Belum ada order online masuk.</div>';
 
       const lowStocks = (storeData.products || []).filter(p => Number(p.stock || 0) <= 5);
       document.getElementById('overviewStockAlertsList').innerHTML = lowStocks.length
@@ -1192,29 +1402,29 @@
           <div class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
             <span class="font-extrabold truncate">${escapeHtml(p.name)}</span>
             <span class="font-mono-num font-black ${Number(p.stock) <= 0 ? 'text-rose-600' : 'text-amber-600'} shrink-0">
-              ${Number(p.stock) <= 0 ? 'HABIS (0)' : `Sisa ${p.stock} ${escapeHtml(p.unit || 'pcs')}`}
+              ${Number(p.stock) <= 0 ? 'SOLD OUT (0)' : `Sisa ${p.stock} ${escapeHtml(p.unit || 'pcs')}`}
             </span>
           </div>`).join('')
-        : '<div class="text-xs text-emerald-600 font-bold py-3 text-center">✅ Semua stok produk aman (> 5).</div>';
+        : '<div class="text-xs text-emerald-600 font-bold py-3 text-center">✅ Semua stok liquid, pod & coil aman (> 5).</div>';
 
-      // Tab 2: Pesanan Online (kolom: customerName, customerPhone, address, status, paymentMethod, items, total)
+      // Tab 2: Order Online
       document.getElementById('onlineOrdersGrid').innerHTML = onlineOrders.length
         ? onlineOrders.map(o => `
           <div class="dash-pill p-3 rounded-xl space-y-1.5 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span class="font-extrabold truncate">${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || '-')})</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-500/15 text-pink-600">${escapeHtml(o.status)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-500/15 text-pink-600">${escapeHtml(o.status || 'Baru')}</span>
             </div>
             ${o.address ? `<div class="text-[10px] text-[var(--text-muted)] truncate">📍 ${escapeHtml(o.address)}</div>` : ''}
             <div class="text-[10.5px] text-[var(--text-muted)]">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
             <div class="flex items-center justify-between pt-1 border-t border-[var(--border-soft)]">
-              <span class="text-[10px] font-extrabold">${classifyPaymentChannel(o.paymentMethod) === 'qris' ? '📱 QRIS' : '💵 Tunai'} • ${formatDateTimeId(o.date)}</span>
+              <span class="text-[10px] font-extrabold">${classifyPaymentChannel(o.paymentMethod) === 'qris' ? '⚡ QRIS Dinamis' : '💵 COD / Cash'} • ${formatDateTimeId(o.date || o.createdAt)}</span>
               <span class="font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(o.total)}</span>
             </div>
           </div>`).join('')
-        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada pesanan online masuk.</div>';
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada order online masuk ke vaping.banjarmasin.</div>';
 
-      // Tab 3: Nota Penjualan (kolom: invoiceNo / invoice, customerName, cashierName, method, items, subtotal, discount, total, cashPaid)
+      // Tab 3: Nota Penjualan
       const salesFilter = document.getElementById('salesMethodFilter')?.value || 'Semua';
       const filteredSales = m.txs.filter(t => {
         const ch = classifyPaymentChannel(t.method);
@@ -1241,7 +1451,7 @@
           return `
             <div class="dash-pill p-3 rounded-xl space-y-1 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-extrabold truncate">${escapeHtml(invCode)} • ${escapeHtml(t.customerName || 'Pelanggan Umum')}</div>
+                <div class="font-extrabold truncate">${escapeHtml(invCode)} • ${escapeHtml(t.customerName || 'Vaper Umum')}</div>
                 <div class="font-mono-num font-black text-pink-600 dark:text-pink-400 shrink-0">${formatRp(t.total)}</div>
               </div>
               ${itemSummary ? `<div class="text-[10.5px] text-[var(--text-muted)] truncate">${escapeHtml(itemSummary)}</div>` : ''}
@@ -1253,7 +1463,7 @@
         }).join('')
         : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Tidak ada nota penjualan pada filter ini.</div>';
 
-      // Tab 4: Arus Kas & Laci (kolom: note, category, account, type, amount, date)
+      // Tab 4: Arus Kas & Laci
       const cfFilter = document.getElementById('cashflowAccountFilter')?.value || 'Semua';
       const filteredCf = m.cfs.filter(c => {
         const ch = classifyPaymentChannel(c.account || 'Tunai');
@@ -1291,13 +1501,13 @@
           return `
             <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
               <div class="min-w-0">
-                <div class="font-extrabold truncate">👤 ${escapeHtml(t.customerName || 'Pelanggan')} (${escapeHtml(invCode)})</div>
+                <div class="font-extrabold truncate">👤 ${escapeHtml(t.customerName || 'Vaper')} (${escapeHtml(invCode)})</div>
                 <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(t.date)} • Total: ${formatRp(t.total)} • DP: ${formatRp(t.cashPaid || 0)}</div>
               </div>
               <span class="font-mono-num font-black text-amber-600 dark:text-amber-400 shrink-0">${formatRp(sisa)}</span>
             </div>`;
         }).join('')
-        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-4">✅ Tidak ada piutang kasbon pelanggan yang belum lunas.</div>';
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-4">✅ Tidak ada piutang kasbon vaper yang belum lunas.</div>';
 
       document.getElementById('supplierDebtsGrid').innerHTML = m.activeSupplierDebts.length
         ? m.activeSupplierDebts.map(d => {
@@ -1305,15 +1515,15 @@
           return `
             <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
               <div class="min-w-0">
-                <div class="font-extrabold truncate">🚚 ${escapeHtml(d.supplierName || 'Supplier')}</div>
+                <div class="font-extrabold truncate">🚚 ${escapeHtml(d.supplierName || 'Distributor Vape')}</div>
                 <div class="text-[10px] text-[var(--text-muted)] truncate">${escapeHtml(d.note || '-')} ${d.dueDate ? `• Tempo: ${escapeHtml(d.dueDate)}` : ''}</div>
               </div>
               <span class="font-mono-num font-black text-rose-600 dark:text-rose-400 shrink-0">${formatRp(sisa)}</span>
             </div>`;
         }).join('')
-        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-4">✅ Tidak ada utang supplier aktif.</div>';
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-4">✅ Tidak ada utang distributor aktif.</div>';
 
-      // Tab 5: Produk & Stok (kolom: name, category, sku, price, grosirPrice, buyPrice, stock, unit)
+      // Tab 5: Produk & Stok
       const filteredProds = (storeData.products || []).filter(p =>
         !q || (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q)
       );
@@ -1322,7 +1532,7 @@
           <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
-              <div class="text-[10px] text-[var(--text-muted)] truncate">${escapeHtml(p.category || 'Sembako')} ${p.sku ? `• ${escapeHtml(p.sku)}` : ''}</div>
+              <div class="text-[10px] text-[var(--text-muted)] truncate">${escapeHtml(p.category || 'Vape Gear')} ${p.sku ? `• ${escapeHtml(p.sku)}` : ''}</div>
               <div class="font-mono-num text-[11px] font-bold text-pink-600 dark:text-pink-400 mt-0.5">
                 Ecer: ${formatRp(p.price)} ${Number(p.grosirPrice) > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 text-[10px]">• Grosir: ${formatRp(p.grosirPrice)}</span>` : ''}
               </div>
@@ -1331,9 +1541,9 @@
               ${p.stock} ${escapeHtml(p.unit || 'pcs')}
             </span>
           </div>`).join('')
-        : '<div class="col-span-full text-xs text-center text-[var(--text-muted)] py-5">Belum ada data produk.</div>';
+        : '<div class="col-span-full text-xs text-center text-[var(--text-muted)] py-5">Belum ada data produk vape.</div>';
 
-      // Tab 6: Stok Opname (kolom: type, productName, qty, unitCost, reason, stockAfter, date)
+      // Tab 6: Stok Opname
       const opLogs = storeData.opnameLogs || [];
       const opTotalIn = opLogs.filter(l => l.type === 'IN').reduce((s, l) => s + (Number(l.qty) || 0), 0);
       const opTotalOut = opLogs.filter(l => l.type === 'OUT').reduce((s, l) => s + (Number(l.qty) || 0), 0);
@@ -1353,7 +1563,7 @@
           </div>`).join('')
         : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada riwayat stok opname.</div>';
 
-      // Tab 7: Pelanggan & Poin (kolom: name, phone, notes, points)
+      // Tab 7: Member Vaper & Poin
       const filteredCusts = (storeData.customers || []).filter(c =>
         !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q)
       );
@@ -1365,9 +1575,245 @@
               <div class="text-[10px] text-[var(--text-muted)] truncate">⭐ ${c.points || 0} Poin ${c.phone ? `• ${escapeHtml(c.phone)}` : ''} ${c.notes ? `• ${escapeHtml(c.notes)}` : ''}</div>
             </div>
           </div>`).join('')
-        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada data pelanggan.</div>';
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada data member vaper.</div>';
 
       renderCharts(m);
+    }
+
+    // =========================================================================
+    // FITUR PRINT LAPORAN: PRINT BIASA & JEMBATAN RAWBT (ESC/POS BASE64)
+    // =========================================================================
+    function getPeriodHumanLabel() {
+      if (currentPeriod === 'today') return `Hari Ini (${getLocalDateKey(new Date())})`;
+      if (currentPeriod === '7days') return '7 Hari Terakhir';
+      if (currentPeriod === 'month') {
+        const d = new Date();
+        return `Bulan ${d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
+      }
+      if (currentPeriod === 'all') return 'Semua Periode';
+      if (currentPeriod === 'custom') {
+        const s = document.getElementById('customStartDate')?.value || '-';
+        const e = document.getElementById('customEndDate')?.value || '-';
+        return `${s} s/d ${e}`;
+      }
+      return 'Hari Ini';
+    }
+
+    function padCols(left, right, width) {
+      const l = String(left ?? '');
+      const r = String(right ?? '');
+      const spaceCount = width - l.length - r.length;
+      if (spaceCount >= 1) {
+        return l + ' '.repeat(spaceCount) + r;
+      }
+      const maxLeft = Math.max(4, width - r.length - 1);
+      return l.slice(0, maxLeft) + ' ' + r;
+    }
+
+    function centerText(text, width) {
+      const s = String(text ?? '').trim();
+      if (s.length >= width) return s.slice(0, width);
+      const padLeft = Math.floor((width - s.length) / 2);
+      return ' '.repeat(padLeft) + s;
+    }
+
+    function buildFormattedReportText() {
+      const reportType = document.getElementById('printReportType')?.value || 'summary';
+      const cols = Number(document.getElementById('printPaperWidth')?.value || 58) === 80 ? 48 : 32;
+      const lineDash = '-'.repeat(cols);
+      const lineEq = '='.repeat(cols);
+
+      const m = computeSeparatedFinancials();
+      const storeName = (storeData.settings?.storeName || 'vaping.banjarmasin').toUpperCase();
+      const storeAddr = storeData.settings?.storeAddress || 'Banjarmasin, Kalimantan Selatan';
+      const printedAt = formatDateTimeId(new Date());
+      const periodLbl = getPeriodHumanLabel();
+
+      const lines = [];
+      lines.push(centerText(storeName, cols));
+      if (storeAddr) lines.push(centerText(storeAddr, cols));
+      lines.push(centerText('LAPORAN CLOUD STORE', cols));
+      lines.push(lineEq);
+      lines.push(`Periode : ${periodLbl}`);
+      lines.push(`Cetak   : ${printedAt}`);
+      lines.push(`StoreID : ${cfg.storeKey || DEFAULT_STORE_KEY}`);
+      lines.push(lineDash);
+
+      // Ringkasan Keuangan Utama (selalu tampil di atas)
+      lines.push('REKAP PENJUALAN & PROFIT');
+      lines.push(padCols('Total Nota', `${m.txs.length} trx`, cols));
+      lines.push(padCols('Omzet Jual', formatRp(m.totalOmzet), cols));
+      lines.push(padCols('Total HPP', formatRp(m.totalHpp), cols));
+      lines.push(padCols('Uang Keluar', formatRp(m.allCashOut), cols));
+      lines.push(padCols('LABA BERSIH', formatRp(m.netProfit), cols));
+      lines.push(lineDash);
+
+      lines.push('PEMISAHAN LACI VS NON-TUNAI');
+      lines.push(padCols('Jual Tunai', formatRp(m.drawerCashSales), cols));
+      lines.push(padCols('Kas Masuk Laci', formatRp(m.drawerCashIn), cols));
+      lines.push(padCols('Kas Keluar Laci', formatRp(m.drawerCashOut), cols));
+      lines.push(padCols('UANG LACI NET', formatRp(m.drawerCashNet), cols));
+      lines.push(lineDash);
+      lines.push(padCols('QRIS Dinamis', formatRp(m.qrisSalesTotal), cols));
+      lines.push(padCols('Transfer Bank', formatRp(m.transferSalesTotal), cols));
+      lines.push(padCols('Kas Non-Tunai', formatRp(m.digitalCashflowNet), cols));
+      lines.push(padCols('NON-TUNAI NET', formatRp(m.digitalNetTotal), cols));
+      lines.push(lineDash);
+      lines.push(padCols('Piutang Kasbon', formatRp(m.totalReceivable), cols));
+      lines.push(padCols('Utang Supplier', formatRp(m.totalSupplierDebt), cols));
+
+      if (reportType === 'sales') {
+        lines.push(lineEq);
+        lines.push(`RINCIAN NOTA (${m.txs.length} TRX)`);
+        lines.push(lineDash);
+        if (!m.txs.length) {
+          lines.push('Tidak ada transaksi pada periode ini.');
+        } else {
+          m.txs.forEach(t => {
+            const inv = t.invoiceNo || t.invoice || 'INV';
+            const cust = t.customerName || 'Vaper';
+            lines.push(padCols(`${inv} (${t.method || 'Tunai'})`, formatRp(t.total), cols));
+            lines.push(`  Vaper: ${cust}`);
+            (t.items || []).forEach(it => {
+              lines.push(padCols(`  - ${it.qty}x ${it.name}`, formatRp((it.price || 0) * (it.qty || 0)), cols));
+            });
+          });
+        }
+      } else if (reportType === 'cashflow') {
+        lines.push(lineEq);
+        lines.push(`RINCIAN ARUS KAS (${m.cfs.length} ITEM)`);
+        lines.push(lineDash);
+        if (!m.cfs.length) {
+          lines.push('Tidak ada mutasi arus kas.');
+        } else {
+          m.cfs.forEach(c => {
+            const sign = c.type === 'in' ? '+' : '-';
+            const acc = classifyPaymentChannel(c.account || 'Tunai') === 'cash' ? 'Laci' : 'NonTunai';
+            lines.push(padCols(`[${acc}] ${c.category || 'Kas'}`, `${sign}${formatRp(c.amount)}`, cols));
+            if (c.note) lines.push(`  ${c.note}`);
+          });
+        }
+      } else if (reportType === 'stock') {
+        const prods = storeData.products || [];
+        lines.push(lineEq);
+        lines.push(`LAPORAN STOK (${prods.length} PRODUK)`);
+        lines.push(lineDash);
+        if (!prods.length) {
+          lines.push('Belum ada data produk.');
+        } else {
+          prods.forEach(p => {
+            lines.push(padCols(p.name, `${p.stock} ${p.unit || 'pcs'}`, cols));
+          });
+        }
+      }
+
+      lines.push(lineEq);
+      lines.push(centerText('Terima kasih - vaping.banjarmasin', cols));
+      return lines.join('\n');
+    }
+
+    function openPrintReportModal() {
+      document.getElementById('printActivePeriodBadge').textContent = getPeriodHumanLabel();
+      refreshPrintPreview();
+      document.getElementById('printReportModal').classList.remove('hidden');
+    }
+
+    function closePrintReportModal() {
+      document.getElementById('printReportModal').classList.add('hidden');
+    }
+
+    function refreshPrintPreview() {
+      const previewEl = document.getElementById('printReportPreviewText');
+      if (previewEl) {
+        previewEl.textContent = buildFormattedReportText();
+      }
+    }
+
+    function copyReportTextToClipboard() {
+      const text = buildFormattedReportText();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Teks laporan berhasil disalin ke clipboard');
+      } catch (_) {
+        showToast('Gagal menyalin teks laporan', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function executeStandardPrintReport() {
+      const text = buildFormattedReportText();
+      const paperMm = Number(document.getElementById('printPaperWidth')?.value || 58) === 80 ? '80mm' : '58mm';
+      const frame = document.getElementById('standardPrintFrame');
+      if (!frame) return;
+
+      const doc = frame.contentWindow || frame.contentDocument;
+      const printDoc = doc.document || doc;
+      printDoc.open();
+      printDoc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Print Laporan vaping.banjarmasin</title>
+  <style>
+    @page { margin: 4mm; size: ${paperMm} auto; }
+    body {
+      margin: 0;
+      padding: 4px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: ${paperMm === '80mm' ? '12px' : '11px'};
+      line-height: 1.35;
+      color: #000000;
+      background: #ffffff;
+    }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <pre>${escapeHtml(text)}</pre>
+</body>
+</html>`);
+      printDoc.close();
+
+      setTimeout(() => {
+        try {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          showToast('🖨️ Dialog Print Biasa dibuka');
+        } catch (err) {
+          showToast('Gagal membuka dialog print browser', true);
+        }
+      }, 200);
+    }
+
+    function encodeUtf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function executeRawBtPrintReport() {
+      const text = buildFormattedReportText();
+      // Tambahkan ESC @ (Initialize) + teks laporan + 4 line feed agar kertas keluar rapi di printer Bluetooth
+      const escPosPayload = `\x1B\x40${text}\n\n\n\n`;
+      const base64Payload = encodeUtf8ToBase64(escPosPayload);
+      const rawBtUri = `rawbt:base64,${base64Payload}`;
+
+      showToast('📲 Mengirim laporan ke aplikasi Jembatan RawBT...');
+      window.location.href = rawBtUri;
     }
 
     // =========================================================================
@@ -1378,7 +1824,6 @@
       const isDark = Boolean(cfg.darkMode);
       const labelColor = isDark ? '#94a3b8' : '#64748b';
 
-      // 1. Bar Chart Tren 7 Hari Terakhir
       const barCanvas = document.getElementById('trendBarChartCanvas');
       if (barCanvas && !trendChartMinimized) {
         const dpr = window.devicePixelRatio || 1;
@@ -1438,13 +1883,13 @@
           ctx.fillText(d.label, xCenter, h - 6);
         });
       }
-      // 2. Donut Chart Pemisahan Metode Pembayaran (Tunai, QRIS, Transfer Bank, Kasbon)
+
       const donutCanvas = document.getElementById('paymentDonutCanvas');
       const legendBox = document.getElementById('paymentBreakdownLegend');
       if (donutCanvas && legendBox && !paymentChartMinimized) {
         const segments = [
           { label: 'Tunai (Laci)', val: m.drawerCashSales, color: '#10b981' },
-          { label: 'QRIS', val: m.qrisSalesTotal, color: '#0284c7' },
+          { label: 'QRIS Dinamis', val: m.qrisSalesTotal, color: '#0284c7' },
           { label: 'Transfer Bank', val: m.transferSalesTotal, color: '#6366f1' },
           { label: 'Kasbon / Piutang', val: m.kasbonPeriodTotal, color: '#f59e0b' }
         ];

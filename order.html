@@ -303,16 +303,21 @@
           </div>
 
           <!-- TAUTAN SINKRONISASI OTOMATIS KE PERANGKAT LAIN -->
-          <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] space-y-1.5 mt-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-black text-emerald-700">🔗 Link Order Tersinkron (Buka di HP/Perangkat Lain)</span>
-              <button type="button" onclick="copySyncStoreShareLink()" class="px-2.5 py-1 rounded-lg btn-accent text-[10px] font-black cursor-pointer shrink-0">
-                📋 Salin Link
-              </button>
+          <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] space-y-2 mt-1">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[11px] font-black text-emerald-700">🔗 Sinkronisasi ke Semua Perangkat</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="copySyncStoreShareLink()" class="px-2.5 py-1 rounded-lg btn-accent text-[10px] font-black cursor-pointer">
+                  📋 Salin Link
+                </button>
+                <button type="button" onclick="downloadSyncedHtmlFile()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black cursor-pointer">
+                  ⬇️ Unduh HTML Tersinkron
+                </button>
+              </div>
             </div>
             <input id="cfgShareSyncLinkInput" type="text" readonly placeholder="Isi URL & Key Supabase untuk membuat link sinkron otomatis..." class="w-full app-input px-2.5 py-1.5 text-[10px] font-mono-code text-[var(--text-secondary)]" />
             <p class="text-[10px] text-[var(--text-secondary)] m-0 leading-snug">
-              Bagikan link ini ke pelanggan atau buka di perangkat lain agar langsung terhubung ke Cloud Supabase & memuat semua settingan toko secara otomatis.
+              <b>Kenapa perangkat lain belum terhubung?</b> Karena file HTML mentah belum menyimpan URL Supabase Anda. Gunakan <b>Salin Link</b> untuk dibagikan ke pelanggan, atau klik <b>Unduh HTML Tersinkron</b> agar file HTML sudah tertanam kredensial Supabase secara permanen untuk semua perangkat!
             </p>
           </div>
         </div>
@@ -836,7 +841,7 @@
     const HARDCODED_SUPABASE_URL = '';
     const HARDCODED_SUPABASE_ANON_KEY = '';
     const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
-
+    const EMBEDDED_SYNC_SETTINGS = null;
     const DEFAULT_QRIS_TEMPLATE = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10200000000010303UMI5204541153033605802ID5918VAPING BANJARMASIN6011BANJARMASIN6105701116304';
 
     let sbConfig = {
@@ -1078,8 +1083,61 @@
     }
 
     // =========================================================================
-    // NAVIGASI 2 TAB BERSEBELAHAN
+    // EKSPOR FILE HTML DENGAN KREDENSIAL SUPABASE TERTANAM (PERMANEN SEMUA DEVICE)
     // =========================================================================
+    function downloadSyncedHtmlFile() {
+      const u = (document.getElementById('cfgSbUrl')?.value || sbConfig.url || '').trim().replace(/\/+$/, '');
+      const k = (document.getElementById('cfgSbKey')?.value || sbConfig.anonKey || '').trim();
+      const sRaw = (document.getElementById('cfgStoreKey')?.value || sbConfig.storeKey || DEFAULT_STORE_KEY).trim();
+      const s = isLegacyStoreKey(sRaw) ? DEFAULT_STORE_KEY : sRaw;
+
+      if (!u || !k) {
+        showToast('⚠️ Isi URL & Key Supabase Dulu', 'Masukkan Supabase Project URL dan Anon Public Key sebelum mengunduh file HTML tersinkron.', true);
+        return;
+      }
+
+      const embeddedSnapshot = {
+        storeName: sanitizeLegacyStoreText(document.getElementById('cfgStoreName')?.value || sbConfig.storeName, 'vaping.banjarmasin'),
+        storeTagline: sbConfig.storeTagline || 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
+        storeAddress: sanitizeLegacyStoreText(document.getElementById('cfgStoreAddr')?.value || sbConfig.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
+        storePhone: (document.getElementById('cfgStoreWa')?.value || sbConfig.storeWaNumber || '').trim(),
+        storeWaNumber: (document.getElementById('cfgStoreWa')?.value || sbConfig.storeWaNumber || '').trim(),
+        storeNote: sanitizeLegacyStoreText(document.getElementById('cfgStoreNote')?.value || sbConfig.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
+        storeGpsUrl: (document.getElementById('cfgStoreGps')?.value || sbConfig.storeGpsUrl || '').trim(),
+        openTime: document.getElementById('cfgOpenTime')?.value || sbConfig.openTime || '10:00',
+        closeTime: document.getElementById('cfgCloseTime')?.value || sbConfig.closeTime || '23:00',
+        storeOpenMode: document.getElementById('cfgStoreOpenMode')?.value || sbConfig.storeOpenMode || 'auto',
+        closedMessage: (document.getElementById('cfgClosedMessage')?.value || sbConfig.closedMessage || '').trim(),
+        qrisMerchant: sanitizeLegacyStoreText(document.getElementById('cfgQrisName')?.value || sbConfig.qrisMerchant, 'VAPING BANJARMASIN'),
+        qrisPayload: (document.getElementById('cfgQrisPayload')?.value || sbConfig.qrisPayload || '').trim(),
+        qrisImageDataUrl: tempUploadedQrisDataUrl || sbConfig.qrisImageDataUrl || '',
+        appLogoDataUrl: tempUploadedLogoDataUrl || sbConfig.logoDataUrl || '',
+        bgPreset: tempBgPreset || sbConfig.bgPreset || 'pastel-rose',
+        bgImageDataUrl: tempUploadedBgDataUrl || sbConfig.bgImageDataUrl || '',
+        adminPin: (document.getElementById('cfgAdminPin')?.value || getActiveAdminPin()).trim() || DEFAULT_ADMIN_PIN,
+        pointsEnabled: Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true)
+      };
+
+      let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      docHtml = docHtml
+        .replace(/const HARDCODED_SUPABASE_URL = '[^']*';/, `const HARDCODED_SUPABASE_URL = ${JSON.stringify(u)};`)
+        .replace(/const HARDCODED_SUPABASE_ANON_KEY = '[^']*';/, `const HARDCODED_SUPABASE_ANON_KEY = ${JSON.stringify(k)};`)
+        .replace(/const HARDCODED_STORE_KEY = [^;]+;/, `const HARDCODED_STORE_KEY = ${JSON.stringify(s)};`)
+        .replace(/const EMBEDDED_SYNC_SETTINGS = [^;]+;/, `const EMBEDDED_SYNC_SETTINGS = ${JSON.stringify(embeddedSnapshot)};`);
+
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(dlUrl);
+
+      showToast('⬇️ File index.html Tersinkron Diunduh', 'Ganti/deploy file index.html ini ke hosting Anda agar SEMUA HP otomatis terhubung ke Supabase & settingan toko!');
+    }
+
     function switchMobileSplitTab(tabName) {
       activeMobileTab = tabName;
       const leftPanel = document.getElementById('leftTabProducts');
@@ -2613,11 +2671,13 @@
         saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || localStorage.getItem(PREV_LOCAL_CFG_KEY) || '{}');
       } catch (_) {}
 
+      const embeddedCfg = (EMBEDDED_SYNC_SETTINGS && typeof EMBEDDED_SYNC_SETTINGS === 'object') ? EMBEDDED_SYNC_SETTINGS : {};
+
       const rawStoreKey = (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim();
       const safeStoreKey = isLegacyStoreKey(rawStoreKey) ? DEFAULT_STORE_KEY : rawStoreKey;
 
-      let candidateUrl = (params.get('sb_url') || saved.url || '').trim().replace(/\/+$/, '');
-      let candidateKey = (params.get('sb_key') || saved.anonKey || '').trim();
+      let candidateUrl = (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+      let candidateKey = (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim();
       if (isLegacySupabaseUrl(candidateUrl)) {
         candidateUrl = '';
         candidateKey = '';
@@ -2625,16 +2685,39 @@
 
       sbConfig = {
         ...sbConfig,
+        ...embeddedCfg,
         ...saved,
         url: candidateUrl,
         anonKey: candidateKey,
         storeKey: safeStoreKey,
-        storeName: sanitizeLegacyStoreText(saved.storeName, 'vaping.banjarmasin'),
-        storeTagline: sanitizeLegacyStoreText(saved.storeTagline, 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis'),
-        storeAddress: sanitizeLegacyStoreText(saved.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
-        storeNote: sanitizeLegacyStoreText(saved.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
-        closedMessage: sanitizeLegacyStoreText(saved.closedMessage, 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.'),
-        qrisMerchant: sanitizeLegacyStoreText(saved.qrisMerchant, 'VAPING BANJARMASIN')
+        storeName: sanitizeLegacyStoreText(saved.storeName || embeddedCfg.storeName, 'vaping.banjarmasin'),
+        storeTagline: sanitizeLegacyStoreText(saved.storeTagline || embeddedCfg.storeTagline, 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis'),
+        storeAddress: sanitizeLegacyStoreText(saved.storeAddress || embeddedCfg.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
+        storeNote: sanitizeLegacyStoreText(saved.storeNote || embeddedCfg.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
+        closedMessage: sanitizeLegacyStoreText(saved.closedMessage || embeddedCfg.closedMessage, 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.'),
+        qrisMerchant: sanitizeLegacyStoreText(saved.qrisMerchant || embeddedCfg.qrisMerchant, 'VAPING BANJARMASIN')
+      };
+
+      storePayload.settings = {
+        ...storePayload.settings,
+        ...embeddedCfg,
+        storeName: sbConfig.storeName,
+        storeTagline: sbConfig.storeTagline,
+        storeAddress: sbConfig.storeAddress,
+        ...(sbConfig.openTime ? { openTime: sbConfig.openTime } : {}),
+        ...(sbConfig.closeTime ? { closeTime: sbConfig.closeTime } : {}),
+        ...(sbConfig.storeOpenMode ? { storeOpenMode: sbConfig.storeOpenMode } : {}),
+        closedMessage: sbConfig.closedMessage,
+        ...(sbConfig.storeWaNumber ? { storePhone: sbConfig.storeWaNumber } : {}),
+        storeNote: sbConfig.storeNote,
+        ...(sbConfig.storeGpsUrl ? { storeGpsUrl: sbConfig.storeGpsUrl } : {}),
+        qrisMerchant: sbConfig.qrisMerchant,
+        ...(sbConfig.qrisPayload ? { qrisPayload: sbConfig.qrisPayload } : {}),
+        ...(sbConfig.qrisImageDataUrl ? { qrisImageDataUrl: sbConfig.qrisImageDataUrl } : {}),
+        ...(sbConfig.logoDataUrl ? { appLogoDataUrl: sbConfig.logoDataUrl } : {}),
+        ...(sbConfig.bgPreset ? { bgPreset: sbConfig.bgPreset } : {}),
+        ...(sbConfig.bgImageDataUrl ? { bgImageDataUrl: sbConfig.bgImageDataUrl } : {}),
+        ...(typeof sbConfig.pointsEnabled === 'boolean' ? { pointsEnabled: sbConfig.pointsEnabled } : {})
       };
 
       storePayload.settings = {

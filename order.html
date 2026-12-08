@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" data-theme="pastel-rose">
 <head>
@@ -305,19 +306,22 @@
           <!-- TAUTAN SINKRONISASI OTOMATIS KE PERANGKAT LAIN -->
           <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] space-y-2 mt-1">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-black text-emerald-700">🔗 Sinkronisasi ke Semua Perangkat</span>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-black text-emerald-700">🔗 Sinkronisasi ke Semua Perangkat (GitHub Pages)</span>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button type="button" onclick="copySyncStoreShareLink()" class="px-2.5 py-1 rounded-lg btn-accent text-[10px] font-black cursor-pointer">
                   📋 Salin Link
                 </button>
+                <button type="button" onclick="copySyncedHtmlCodeToClipboard()" class="px-2.5 py-1 rounded-lg bg-violet-600 text-white text-[10px] font-black cursor-pointer">
+                  ⚡ Salin Kode order.html
+                </button>
                 <button type="button" onclick="downloadSyncedHtmlFile()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black cursor-pointer">
-                  ⬇️ Unduh HTML Tersinkron
+                  ⬇️ Unduh order.html
                 </button>
               </div>
             </div>
             <input id="cfgShareSyncLinkInput" type="text" readonly placeholder="Isi URL & Key Supabase untuk membuat link sinkron otomatis..." class="w-full app-input px-2.5 py-1.5 text-[10px] font-mono-code text-[var(--text-secondary)]" />
             <p class="text-[10px] text-[var(--text-secondary)] m-0 leading-snug">
-              <b>Kenapa perangkat lain belum terhubung?</b> Karena file HTML mentah belum menyimpan URL Supabase Anda. Gunakan <b>Salin Link</b> untuk dibagikan ke pelanggan, atau klik <b>Unduh HTML Tersinkron</b> agar file HTML sudah tertanam kredensial Supabase secara permanen untuk semua perangkat!
+              <b>Cara agar GitHub Pages (`order.html`) langsung jalan di semua HP:</b> Klik <b>⚡ Salin Kode order.html</b> (atau <b>⬇️ Unduh order.html</b>), lalu tempel/replace isi file <code>order.html</code> di repositori GitHub <code>udiereleks-cmd/vaping.bjm</code>. Setelah itu semua perangkat yang membuka <code>order.html</code> akan otomatis terhubung ke Supabase!
             </p>
           </div>
         </div>
@@ -817,84 +821,90 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & STATE — PERMANEN & SINKRON MULTI-PERANGKAT
+    // EKSPOR & SALIN KODE HTML DENGAN KREDENSIAL SUPABASE TERTANAM (GITHUB PAGES)
     // =========================================================================
-    const LEGACY_KEYS_TO_PURGE = [
-      'alhajj_order_admin_locked_cfg_v2',
-      'alhajj_my_online_orders_v1',
-      'alhajj_buyer_profile_v1',
-      'alhajj_store_cfg',
-      'alhajj_online_orders'
-    ];
-    const LEGACY_SUPABASE_URLS = [
-      'ziftspprwfexikmlkecu.supabase.co'
-    ];
-    const LEGACY_STORE_KEYS = ['alhajj-store-01', 'sembako', 'toko-sembako'];
-    const LOCAL_CFG_KEY = 'vaping_banjarmasin_order_cfg_v3';
-    const PREV_LOCAL_CFG_KEY = 'vaping_banjarmasin_order_cfg_v2';
-    const MY_ORDERS_KEY = 'vaping_banjarmasin_my_orders_v3';
-    const BUYER_PROFILE_KEY = 'vaping_banjarmasin_buyer_profile_v3';
-    const DEFAULT_STORE_KEY = 'vaping-banjarmasin-01';
-    const DEFAULT_ADMIN_PIN = '1234';
-    const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir vaping.banjarmasin nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
+    function buildSyncedHtmlDocument() {
+      const u = (document.getElementById('cfgSbUrl')?.value || sbConfig.url || '').trim().replace(/\/+$/, '');
+      const k = (document.getElementById('cfgSbKey')?.value || sbConfig.anonKey || '').trim();
+      const sRaw = (document.getElementById('cfgStoreKey')?.value || sbConfig.storeKey || DEFAULT_STORE_KEY).trim();
+      const s = isLegacyStoreKey(sRaw) ? DEFAULT_STORE_KEY : sRaw;
 
-    const HARDCODED_SUPABASE_URL = '';
-    const HARDCODED_SUPABASE_ANON_KEY = '';
-    const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
-    const EMBEDDED_SYNC_SETTINGS = null;
-    const DEFAULT_QRIS_TEMPLATE = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10200000000010303UMI5204541153033605802ID5918VAPING BANJARMASIN6011BANJARMASIN6105701116304';
-
-    let sbConfig = {
-      url: '',
-      anonKey: '',
-      storeKey: DEFAULT_STORE_KEY,
-      adminPin: DEFAULT_ADMIN_PIN,
-      storeName: 'vaping.banjarmasin',
-      storeTagline: 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
-      storeAddress: 'Banjarmasin, Kalimantan Selatan',
-      storeGpsUrl: '',
-      storeWaNumber: '',
-      storeNote: 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.',
-      openTime: '10:00',
-      closeTime: '23:00',
-      storeOpenMode: 'auto',
-      closedMessage: 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.',
-      qrisMerchant: 'VAPING BANJARMASIN',
-      qrisPayload: '',
-      qrisImageDataUrl: '',
-      logoDataUrl: '',
-      bgPreset: 'pastel-rose',
-      bgImageDataUrl: '',
-      pointsEnabled: true,
-      settingsUpdatedAt: ''
-    };
-
-    let storePayload = {
-      products: [],
-      onlineOrders: [],
-      orders: [],
-      customers: [],
-      settings: {
-        storeName: 'vaping.banjarmasin',
-        storeTagline: 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
-        storeAddress: 'Banjarmasin, Kalimantan Selatan',
-        storePhone: '',
-        storeNote: 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.',
-        storeGpsUrl: '',
-        openTime: '10:00',
-        closeTime: '23:00',
-        storeOpenMode: 'auto',
-        closedMessage: 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.',
-        qrisImageDataUrl: '',
-        qrisPayload: '',
-        qrisMerchant: 'VAPING BANJARMASIN',
-        adminPin: DEFAULT_ADMIN_PIN,
-        appLogoDataUrl: '',
-        bgPreset: 'pastel-rose',
-        bgImageDataUrl: '',
-        pointsEnabled: true,
-        settingsUpdatedAt: ''
+      if (!u || !k) {
+        showToast('⚠️ Isi URL & Key Supabase Dulu', 'Masukkan Supabase Project URL dan Anon Public Key terlebih dahulu.', true);
+        return null;
       }
+
+      const embeddedSnapshot = {
+        storeName: sanitizeLegacyStoreText(document.getElementById('cfgStoreName')?.value || sbConfig.storeName, 'vaping.banjarmasin'),
+        storeTagline: sbConfig.storeTagline || 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
+        storeAddress: sanitizeLegacyStoreText(document.getElementById('cfgStoreAddr')?.value || sbConfig.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
+        storePhone: (document.getElementById('cfgStoreWa')?.value || sbConfig.storeWaNumber || '').trim(),
+        storeWaNumber: (document.getElementById('cfgStoreWa')?.value || sbConfig.storeWaNumber || '').trim(),
+        storeNote: sanitizeLegacyStoreText(document.getElementById('cfgStoreNote')?.value || sbConfig.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
+        storeGpsUrl: (document.getElementById('cfgStoreGps')?.value || sbConfig.storeGpsUrl || '').trim(),
+        openTime: document.getElementById('cfgOpenTime')?.value || sbConfig.openTime || '10:00',
+        closeTime: document.getElementById('cfgCloseTime')?.value || sbConfig.closeTime || '23:00',
+        storeOpenMode: document.getElementById('cfgStoreOpenMode')?.value || sbConfig.storeOpenMode || 'auto',
+        closedMessage: (document.getElementById('cfgClosedMessage')?.value || sbConfig.closedMessage || '').trim(),
+        qrisMerchant: sanitizeLegacyStoreText(document.getElementById('cfgQrisName')?.value || sbConfig.qrisMerchant, 'VAPING BANJARMASIN'),
+        qrisPayload: (document.getElementById('cfgQrisPayload')?.value || sbConfig.qrisPayload || '').trim(),
+        qrisImageDataUrl: tempUploadedQrisDataUrl || sbConfig.qrisImageDataUrl || '',
+        appLogoDataUrl: tempUploadedLogoDataUrl || sbConfig.logoDataUrl || '',
+        bgPreset: tempBgPreset || sbConfig.bgPreset || 'pastel-rose',
+        bgImageDataUrl: tempUploadedBgDataUrl || sbConfig.bgImageDataUrl || '',
+        adminPin: (document.getElementById('cfgAdminPin')?.value || getActiveAdminPin()).trim() || DEFAULT_ADMIN_PIN,
+        pointsEnabled: Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true)
+      };
+
+      const cloneDoc = document.documentElement.cloneNode(true);
+      ['adminPinModal', 'configModal', 'customerReceiptModal', 'toastBanner', 'floatingProductBanner'].forEach((id) => {
+        const el = cloneDoc.querySelector(`#${id}`);
+        if (el) {
+          el.classList.add('hidden');
+          if (el.style && el.style.display === 'flex') el.style.display = '';
+        }
+      });
+
+      let docHtml = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+      docHtml = docHtml
+        .replace(/const HARDCODED_SUPABASE_URL = '[^']*';/, `const HARDCODED_SUPABASE_URL = ${JSON.stringify(u)};`)
+        .replace(/const HARDCODED_SUPABASE_ANON_KEY = '[^']*';/, `const HARDCODED_SUPABASE_ANON_KEY = ${JSON.stringify(k)};`)
+        .replace(/const HARDCODED_STORE_KEY = [^;]+;/, `const HARDCODED_STORE_KEY = ${JSON.stringify(s)};`)
+        .replace(/const EMBEDDED_SYNC_SETTINGS = [^;]+;/, `const EMBEDDED_SYNC_SETTINGS = ${JSON.stringify(embeddedSnapshot)};`);
+
+      return docHtml;
+    }
+
+    function copySyncedHtmlCodeToClipboard() {
+      const docHtml = buildSyncedHtmlDocument();
+      if (!docHtml) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(docHtml).then(() => {
+          showToast('⚡ Kode order.html Disalin!', 'Buka file order.html di GitHub Anda, pilih semua (Ctrl+A), lalu tempel (Ctrl+V) dan Commit agar semua HP langsung sinkron!');
+        }).catch(() => {
+          fallbackCopyText(docHtml);
+        });
+      } else {
+        fallbackCopyText(docHtml);
+      }
+    }
+
+    function downloadSyncedHtmlFile() {
+      const docHtml = buildSyncedHtmlDocument();
+      if (!docHtml) return;
+
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = 'order.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(dlUrl);
+
+      showToast('⬇️ File order.html Tersinkron Diunduh', 'Upload/timpa file order.html ini ke repositori GitHub udiereleks-cmd/vaping.bjm agar semua perangkat langsung terhubung!');
+    }
     };
 
     const BG_PRESETS = {
@@ -4267,3 +4277,4 @@
   </script>
 </body>
 </html>
+```

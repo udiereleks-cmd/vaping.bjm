@@ -1173,62 +1173,6 @@
       }
     }
 
-    // =========================================================================
-    // EKSPOR FILE HTML DENGAN KREDENSIAL SUPABASE TERTANAM (PERMANEN SEMUA DEVICE)
-    // =========================================================================
-    function downloadSyncedHtmlFile() {
-      const u = (document.getElementById('cfgSbUrl')?.value || sbConfig.url || '').trim().replace(/\/+$/, '');
-      const k = (document.getElementById('cfgSbKey')?.value || sbConfig.anonKey || '').trim();
-      const sRaw = (document.getElementById('cfgStoreKey')?.value || sbConfig.storeKey || DEFAULT_STORE_KEY).trim();
-      const s = isLegacyStoreKey(sRaw) ? DEFAULT_STORE_KEY : sRaw;
-
-      if (!u || !k) {
-        showToast('⚠️ Isi URL & Key Supabase Dulu', 'Masukkan Supabase Project URL dan Anon Public Key sebelum mengunduh file HTML tersinkron.', true);
-        return;
-      }
-
-      const embeddedSnapshot = {
-        storeName: sanitizeLegacyStoreText(document.getElementById('cfgStoreName')?.value || sbConfig.storeName, 'vaping.banjarmasin'),
-        storeTagline: sbConfig.storeTagline || 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
-        storeAddress: sanitizeLegacyStoreText(document.getElementById('cfgStoreAddr')?.value || sbConfig.storeAddress, 'Banjarmasin, Kalimantan Selatan'),
-        storePhone: (document.getElementById('cfgStoreWa')?.value || sbConfig.storeWaNumber || '').trim(),
-        storeWaNumber: (document.getElementById('cfgStoreWa')?.value || sbConfig.storeWaNumber || '').trim(),
-        storeNote: sanitizeLegacyStoreText(document.getElementById('cfgStoreNote')?.value || sbConfig.storeNote, 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.'),
-        storeGpsUrl: (document.getElementById('cfgStoreGps')?.value || sbConfig.storeGpsUrl || '').trim(),
-        openTime: document.getElementById('cfgOpenTime')?.value || sbConfig.openTime || '10:00',
-        closeTime: document.getElementById('cfgCloseTime')?.value || sbConfig.closeTime || '23:00',
-        storeOpenMode: document.getElementById('cfgStoreOpenMode')?.value || sbConfig.storeOpenMode || 'auto',
-        closedMessage: (document.getElementById('cfgClosedMessage')?.value || sbConfig.closedMessage || '').trim(),
-        qrisMerchant: sanitizeLegacyStoreText(document.getElementById('cfgQrisName')?.value || sbConfig.qrisMerchant, 'VAPING BANJARMASIN'),
-        qrisPayload: (document.getElementById('cfgQrisPayload')?.value || sbConfig.qrisPayload || '').trim(),
-        qrisImageDataUrl: tempUploadedQrisDataUrl || sbConfig.qrisImageDataUrl || '',
-        appLogoDataUrl: tempUploadedLogoDataUrl || sbConfig.logoDataUrl || '',
-        bgPreset: tempBgPreset || sbConfig.bgPreset || 'pastel-rose',
-        bgImageDataUrl: tempUploadedBgDataUrl || sbConfig.bgImageDataUrl || '',
-        adminPin: (document.getElementById('cfgAdminPin')?.value || getActiveAdminPin()).trim() || DEFAULT_ADMIN_PIN,
-        pointsEnabled: Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true)
-      };
-
-      let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      docHtml = docHtml
-        .replace(/const HARDCODED_SUPABASE_URL = '[^']*';/, `const HARDCODED_SUPABASE_URL = ${JSON.stringify(u)};`)
-        .replace(/const HARDCODED_SUPABASE_ANON_KEY = '[^']*';/, `const HARDCODED_SUPABASE_ANON_KEY = ${JSON.stringify(k)};`)
-        .replace(/const HARDCODED_STORE_KEY = [^;]+;/, `const HARDCODED_STORE_KEY = ${JSON.stringify(s)};`)
-        .replace(/const EMBEDDED_SYNC_SETTINGS = [^;]+;/, `const EMBEDDED_SYNC_SETTINGS = ${JSON.stringify(embeddedSnapshot)};`);
-
-      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-      const dlUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = dlUrl;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(dlUrl);
-
-      showToast('⬇️ File index.html Tersinkron Diunduh', 'Ganti/deploy file index.html ini ke hosting Anda agar SEMUA HP otomatis terhubung ke Supabase & settingan toko!');
-    }
-
     function switchMobileSplitTab(tabName) {
       activeMobileTab = tabName;
       const leftPanel = document.getElementById('leftTabProducts');

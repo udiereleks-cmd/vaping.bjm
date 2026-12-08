@@ -14,9 +14,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Supabase JS v2 SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <!-- QRCode Generator Library untuk QRIS Dinamis -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -171,7 +168,7 @@
   </div>
 
   <!-- MODAL NOTA PESANAN VAPER -->
-  <div id="customerReceiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.62);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
+  <div id="customerReceiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.62);" class="hidden items-center justify-center p-3 overflow-y-auto">
     <div class="app-card w-full max-w-md p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <div>
@@ -195,7 +192,7 @@
   </div>
 
   <!-- MODAL PIN ADMIN VAPING.BANJARMASIN -->
-  <div id="adminPinModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3">
+  <div id="adminPinModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden items-center justify-center p-3">
     <div class="app-card w-full max-w-xs p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-black">🔐 Verifikasi Admin Store</h2>
@@ -215,7 +212,7 @@
   </div>
 
   <!-- MODAL KONFIGURASI ADMIN -->
-  <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
+  <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden items-center justify-center p-3 overflow-y-auto">
     <div class="app-card w-full max-w-lg p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <div>
@@ -278,30 +275,45 @@
           </div>
         </div>
 
-        <div class="app-elevated p-3 space-y-2">
+        <!-- KONEKSI DATABASE SUPABASE & LINK SINKRON MULTI-PERANGKAT -->
+        <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
           <div class="flex items-center justify-between gap-2">
-            <div class="font-black text-accent">1. Koneksi Database Supabase</div>
+            <div class="font-black text-accent">1. Koneksi Database Supabase (Semua Perangkat)</div>
             <button type="button" onclick="clearSupabaseConnectionSettings()" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-700 text-[10px] font-black cursor-pointer">
               🧹 Kosongkan URL
             </button>
           </div>
           <div>
             <label class="block font-bold mb-1">Supabase Project URL *</label>
-            <input id="cfgSbUrl" type="url" value="" autocomplete="off" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
+            <input id="cfgSbUrl" type="url" value="" oninput="updateShareSyncLinkPreview()" autocomplete="off" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
           </div>
           <div>
             <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
-            <input id="cfgSbKey" type="password" value="" autocomplete="new-password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
+            <input id="cfgSbKey" type="password" value="" oninput="updateShareSyncLinkPreview()" autocomplete="new-password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block font-bold mb-1">Store Key / ID Vape Store</label>
-              <input id="cfgStoreKey" type="text" value="vaping-banjarmasin-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+              <input id="cfgStoreKey" type="text" value="vaping-banjarmasin-01" oninput="updateShareSyncLinkPreview()" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
             </div>
             <div>
               <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
               <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
             </div>
+          </div>
+
+          <!-- TAUTAN SINKRONISASI OTOMATIS KE PERANGKAT LAIN -->
+          <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] space-y-1.5 mt-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black text-emerald-700">🔗 Link Order Tersinkron (Buka di HP/Perangkat Lain)</span>
+              <button type="button" onclick="copySyncStoreShareLink()" class="px-2.5 py-1 rounded-lg btn-accent text-[10px] font-black cursor-pointer shrink-0">
+                📋 Salin Link
+              </button>
+            </div>
+            <input id="cfgShareSyncLinkInput" type="text" readonly placeholder="Isi URL & Key Supabase untuk membuat link sinkron otomatis..." class="w-full app-input px-2.5 py-1.5 text-[10px] font-mono-code text-[var(--text-secondary)]" />
+            <p class="text-[10px] text-[var(--text-secondary)] m-0 leading-snug">
+              Bagikan link ini ke pelanggan atau buka di perangkat lain agar langsung terhubung ke Cloud Supabase & memuat semua settingan toko secara otomatis.
+            </p>
           </div>
         </div>
 
@@ -497,7 +509,7 @@
           </div>
         </section>
 
-        <!-- RIWAYAT PEMBELIAN PELANGGAN DI LUAR (BISA DIHAPUS SENDIRI OLEH PELANGGAN) -->
+        <!-- RIWAYAT PEMBELIAN PELANGGAN DI LUAR -->
         <section id="customerPurchaseHistoryOuterSection" class="app-card p-4 space-y-3 border-2 border-[var(--border-strong)]">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -800,7 +812,7 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & STATE — PERMANEN SAAT DI-REFRESH (ANTI KEMBALI KE SEMBAKO)
+    // KONFIGURASI & STATE — PERMANEN & SINKRON MULTI-PERANGKAT
     // =========================================================================
     const LEGACY_KEYS_TO_PURGE = [
       'alhajj_order_admin_locked_cfg_v2',
@@ -821,7 +833,6 @@
     const DEFAULT_ADMIN_PIN = '1234';
     const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir vaping.banjarmasin nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
 
-    // Kosong secara default saat pertama kali dibuka sebelum admin mengatur Supabase
     const HARDCODED_SUPABASE_URL = '';
     const HARDCODED_SUPABASE_ANON_KEY = '';
     const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
@@ -1011,7 +1022,6 @@
       try {
         localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(cfgObj));
       } catch (err) {
-        // Jika gambar logo/background terlalu besar melebihi kuota localStorage, simpan tanpa gambar besar agar URL & setting tetap awet
         try {
           const lightCfg = {
             ...cfgObj,
@@ -1021,6 +1031,49 @@
           };
           localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(lightCfg));
         } catch (_) {}
+      }
+    }
+
+    // =========================================================================
+    // GENERATOR TAUTAN SINKRONISASI ANTAR PERANGKAT (SHARE LINK)
+    // =========================================================================
+    function buildSyncShareUrl(customUrl, customKey, customStoreKey) {
+      const u = String(customUrl ?? sbConfig.url ?? '').trim().replace(/\/+$/, '');
+      const k = String(customKey ?? sbConfig.anonKey ?? '').trim();
+      const s = String(customStoreKey ?? sbConfig.storeKey ?? DEFAULT_STORE_KEY).trim() || DEFAULT_STORE_KEY;
+      const baseHref = window.location.href.split('?')[0].split('#')[0];
+      if (!u || !k) return '';
+      const qp = new URLSearchParams();
+      qp.set('sb_url', u);
+      qp.set('sb_key', k);
+      qp.set('store', s);
+      return `${baseHref}?${qp.toString()}`;
+    }
+
+    function updateShareSyncLinkPreview() {
+      const linkInput = document.getElementById('cfgShareSyncLinkInput');
+      if (!linkInput) return;
+      const u = (document.getElementById('cfgSbUrl')?.value || sbConfig.url || '').trim();
+      const k = (document.getElementById('cfgSbKey')?.value || sbConfig.anonKey || '').trim();
+      const s = (document.getElementById('cfgStoreKey')?.value || sbConfig.storeKey || DEFAULT_STORE_KEY).trim();
+      linkInput.value = buildSyncShareUrl(u, k, s);
+    }
+
+    function copySyncStoreShareLink() {
+      updateShareSyncLinkPreview();
+      const linkVal = (document.getElementById('cfgShareSyncLinkInput')?.value || '').trim();
+      if (!linkVal) {
+        showToast('⚠️ Isi URL & Key Dulu', 'Masukkan Supabase Project URL dan Anon Public Key terlebih dahulu.', true);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(linkVal).then(() => {
+          showToast('🔗 Link Sinkron Disalin', 'Buka link ini di HP/perangkat lain agar langsung terhubung & tersinkron ke Cloud.');
+        }).catch(() => {
+          fallbackCopyText(linkVal);
+        });
+      } else {
+        fallbackCopyText(linkVal);
       }
     }
 
@@ -1266,7 +1319,7 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('📋 Kode QRIS Disalin', 'String payload QRIS Dinamis berhasil disalin.');
+        showToast('📋 Berhasil Disalin', 'Teks berhasil disalin ke clipboard.');
       } catch (_) {
         showToast('⚠️ Gagal Menyalin', 'Browser membatasi akses clipboard.', true);
       }
@@ -1334,7 +1387,6 @@
           return arr.map((item, i) => normalizeProductRecord(item, i)).filter(Boolean);
         }
       }
-      // Cari array objek yang memiliki field nama/harga secara otomatis di dalam payload
       for (const val of Object.values(payload)) {
         if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && val[0] !== null) {
           const sample = val[0];
@@ -1450,9 +1502,58 @@
       const keyEl = document.getElementById('cfgSbKey');
       if (urlEl) urlEl.value = '';
       if (keyEl) keyEl.value = '';
+      updateShareSyncLinkPreview();
       saveLocalConfigSafe(sbConfig);
       setConnectionBadge('Atur Supabase (🔒)', 'warn');
       showToast('🧹 URL Supabase Dikosongkan', 'URL dan Anon Key Supabase telah dikosongkan.');
+    }
+
+    // Penulisan payload aman ke kasir_cloud_state (upsert + fallback update/insert)
+    async function writeCloudPayloadSafely(client, targetStoreKey, nextPayload, nowIso) {
+      const upsertRes = await client
+        .from('kasir_cloud_state')
+        .upsert({
+          store_key: targetStoreKey,
+          payload: nextPayload,
+          updated_at: nowIso
+        }, { onConflict: 'store_key' })
+        .select('store_key')
+        .maybeSingle();
+
+      if (!upsertRes.error && upsertRes.data) {
+        return true;
+      }
+
+      const updRes = await client
+        .from('kasir_cloud_state')
+        .update({
+          payload: nextPayload,
+          updated_at: nowIso
+        })
+        .eq('store_key', targetStoreKey)
+        .select('store_key')
+        .maybeSingle();
+
+      if (!updRes.error && updRes.data) {
+        return true;
+      }
+
+      const insRes = await client
+        .from('kasir_cloud_state')
+        .insert({
+          store_key: targetStoreKey,
+          payload: nextPayload,
+          updated_at: nowIso
+        })
+        .select('store_key')
+        .maybeSingle();
+
+      if (!insRes.error && insRes.data) {
+        return true;
+      }
+
+      const errObj = upsertRes.error || updRes.error || insRes.error;
+      throw new Error(errObj?.message || 'Supabase menolak penyimpanan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
     }
 
     async function purgeAllLegacyDataAndResetCloud(showFeedback = true) {
@@ -1505,13 +1606,7 @@
       const client = getClient();
       if (client) {
         try {
-          await client
-            .from('kasir_cloud_state')
-            .upsert({
-              store_key: targetKey,
-              payload: cleanPayload,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'store_key' });
+          await writeCloudPayloadSafely(client, targetKey, cleanPayload, new Date().toISOString());
         } catch (err) {
           console.warn('Reset cloud warning:', err);
         }
@@ -1572,20 +1667,8 @@
         settings: mergedSettings
       };
 
-      const { data: savedRow, error: writeErr } = await client
-        .from('kasir_cloud_state')
-        .upsert({
-          store_key: targetStoreKey,
-          payload: nextPayload,
-          updated_at: nowIso
-        }, { onConflict: 'store_key' })
-        .select('store_key')
-        .maybeSingle();
-
-      if (writeErr) throw writeErr;
-      if (!savedRow) {
-        throw new Error('Supabase menolak penyimpanan pengaturan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
-      }
+      await writeCloudPayloadSafely(client, targetStoreKey, nextPayload, nowIso);
+      lastCloudUpdatedAt = nowIso;
 
       storePayload = {
         ...storePayload,
@@ -1760,6 +1843,7 @@
       const targetStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
       sbConfig.storeKey = targetStoreKey;
 
+      const nowIso = new Date().toISOString();
       const nextPayload = {
         ...storePayload,
         onlineOrders: remainingOrders,
@@ -1768,20 +1852,8 @@
       };
 
       if (client) {
-        const { data: savedRow, error } = await client
-          .from('kasir_cloud_state')
-          .upsert({
-            store_key: targetStoreKey,
-            payload: nextPayload,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'store_key' })
-          .select('store_key')
-          .maybeSingle();
-
-        if (error) throw error;
-        if (!savedRow) {
-          throw new Error('Supabase menolak penghapusan order (periksa kebijakan RLS UPDATE/INSERT).');
-        }
+        await writeCloudPayloadSafely(client, targetStoreKey, nextPayload, nowIso);
+        lastCloudUpdatedAt = nowIso;
       }
 
       storePayload = nextPayload;
@@ -2653,6 +2725,8 @@
       setVal('cfgQrisName', sanitizeLegacyStoreText(s.qrisMerchant || sbConfig.qrisMerchant || s.storeName, 'VAPING BANJARMASIN'));
       setVal('cfgQrisPayload', s.qrisPayload || sbConfig.qrisPayload || '');
 
+      updateShareSyncLinkPreview();
+
       const ptsEnabled = isPointsFeatureEnabled();
       const ptsChk = document.getElementById('cfgPointsEnabled');
       const ptsLbl = document.getElementById('cfgPointsEnabledLabel');
@@ -2908,6 +2982,7 @@
 
       storePayload.settings = settingsToSync;
       saveLocalConfigSafe(sbConfig);
+      updateShareSyncLinkPreview();
       supabaseClient = null;
       lastCloudUpdatedAt = '';
       lastCatalogSignature = '';
@@ -2921,7 +2996,7 @@
           applyPointsFeatureVisibility();
           applyStoreHoursState();
           updateDynamicQrisDisplay();
-          showToast('☁️ Pengaturan Tersimpan Global', 'Setting vaping.banjarmasin & QRIS Dinamis permanen dan tersinkron!');
+          showToast('☁️ Pengaturan Tersimpan Global', 'Setting vaping.banjarmasin & QRIS Dinamis tersinkron ke semua perangkat!');
           await loadStoreDataFromSupabase(true);
         } else {
           closeConfigDrawer();
@@ -2931,7 +3006,7 @@
           applyStoreHoursState();
           updateDynamicQrisDisplay();
           setConnectionBadge('Atur Supabase (🔒)', 'warn');
-          showToast('✅ Pengaturan Store Tersimpan', 'Setting vaping.banjarmasin tersimpan permanen di perangkat ini.');
+          showToast('✅ Pengaturan Store Tersimpan', 'Setting vaping.banjarmasin tersimpan di perangkat ini.');
         }
       } catch (err) {
         console.error('Gagal menyimpan pengaturan ke cloud:', err);
@@ -3023,12 +3098,138 @@
       updateDynamicQrisDisplay();
     }
 
+    // =========================================================================
+    // KLIEN SUPABASE POSTREST MURNI (HTTPS FETCH — 100% BEBAS ERROR WEBSOCKET)
+    // =========================================================================
     function getClient() {
-      if (!sbConfig.url || !sbConfig.anonKey || typeof window.supabase === 'undefined') return null;
+      if (!sbConfig.url || !sbConfig.anonKey) return null;
       if (!supabaseClient) {
-        supabaseClient = window.supabase.createClient(sbConfig.url, sbConfig.anonKey, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
+        const baseUrl = String(sbConfig.url).trim().replace(/\/+$/, '');
+        const apiKey = String(sbConfig.anonKey).trim();
+
+        const buildQuery = (tableName) => {
+          const state = {
+            method: 'GET',
+            selectCols: '*',
+            filters: [],
+            orderClause: '',
+            limitVal: null,
+            bodyData: null,
+            onConflictCol: '',
+            preferHeaders: [],
+            singleMode: null
+          };
+
+          const execute = async () => {
+            try {
+              const queryParts = [];
+              if (state.selectCols && (state.method === 'GET' || state.preferHeaders.includes('return=representation'))) {
+                queryParts.push(`select=${encodeURIComponent(state.selectCols)}`);
+              }
+              state.filters.forEach(f => queryParts.push(f));
+              if (state.orderClause) queryParts.push(`order=${encodeURIComponent(state.orderClause)}`);
+              if (state.limitVal !== null) queryParts.push(`limit=${state.limitVal}`);
+              if (state.onConflictCol) queryParts.push(`on_conflict=${encodeURIComponent(state.onConflictCol)}`);
+
+              const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(tableName)}${queryParts.length ? '?' + queryParts.join('&') : ''}`;
+              const headers = {
+                'apikey': apiKey,
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+              };
+              if (state.preferHeaders.length > 0) {
+                headers['Prefer'] = state.preferHeaders.join(',');
+              }
+
+              const res = await fetch(endpoint, {
+                method: state.method,
+                headers,
+                body: state.bodyData !== null ? JSON.stringify(state.bodyData) : undefined
+              });
+
+              const rawText = await res.text();
+              let parsed = null;
+              if (rawText) {
+                try { parsed = JSON.parse(rawText); } catch (_) { parsed = rawText; }
+              }
+
+              if (!res.ok) {
+                const errObj = (parsed && typeof parsed === 'object')
+                  ? parsed
+                  : { message: `HTTP ${res.status}: ${rawText || res.statusText}` };
+                return { data: null, error: errObj };
+              }
+
+              if (state.singleMode === 'maybeSingle') {
+                const row = Array.isArray(parsed) ? (parsed[0] ?? null) : (parsed ?? null);
+                return { data: row, error: null };
+              }
+              return { data: parsed, error: null };
+            } catch (networkErr) {
+              return {
+                data: null,
+                error: { message: networkErr?.message || 'Gagal terhubung ke server Supabase (periksa koneksi / URL).' }
+              };
+            }
+          };
+
+          const builder = {
+            select(cols = '*') {
+              state.selectCols = cols;
+              if (state.method !== 'GET' && !state.preferHeaders.includes('return=representation')) {
+                state.preferHeaders.push('return=representation');
+              }
+              return builder;
+            },
+            eq(col, val) {
+              state.filters.push(`${encodeURIComponent(col)}=eq.${encodeURIComponent(String(val))}`);
+              return builder;
+            },
+            order(col, opts = {}) {
+              const dir = opts.ascending === false ? 'desc' : 'asc';
+              state.orderClause = `${col}.${dir}`;
+              return builder;
+            },
+            limit(n) {
+              state.limitVal = Number(n);
+              return builder;
+            },
+            insert(rows) {
+              state.method = 'POST';
+              state.bodyData = rows;
+              return builder;
+            },
+            update(patch) {
+              state.method = 'PATCH';
+              state.bodyData = patch;
+              return builder;
+            },
+            upsert(rows, opts = {}) {
+              state.method = 'POST';
+              state.bodyData = rows;
+              if (opts.onConflict) state.onConflictCol = opts.onConflict;
+              if (!state.preferHeaders.includes('resolution=merge-duplicates')) {
+                state.preferHeaders.push('resolution=merge-duplicates');
+              }
+              return builder;
+            },
+            maybeSingle() {
+              state.singleMode = 'maybeSingle';
+              return execute();
+            },
+            then(resolve, reject) {
+              return execute().then(resolve, reject);
+            }
+          };
+
+          return builder;
+        };
+
+        supabaseClient = {
+          from(tableName) {
+            return buildQuery(tableName);
+          }
+        };
       }
       return supabaseClient;
     }
@@ -3109,13 +3310,7 @@
             onlineOrders: currentOrders,
             orders: Array.isArray(rawBasePayload.orders) ? currentOrders : rawBasePayload.orders
           };
-          await client
-            .from('kasir_cloud_state')
-            .upsert({
-              store_key: activeStoreKey,
-              payload: nextPayload,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'store_key' });
+          await writeCloudPayloadSafely(client, activeStoreKey, nextPayload, new Date().toISOString());
         } catch (err) {
           console.warn('Gagal sinkronisasi poin order selesai:', err);
         }
@@ -3565,7 +3760,7 @@
     }
 
     // =========================================================================
-    // MUAT DATA & PENGATURAN CLOUD (RINGAN & MENDUKUNG SEMUA FORMAT TABEL KASIR)
+    // MUAT DATA & PENGATURAN CLOUD (HTTPS REST POLLING RINGAN & STABIL)
     // =========================================================================
     async function loadStoreDataFromSupabase(showFeedback = false) {
       if (isCloudSyncing && !showFeedback) return;
@@ -3584,7 +3779,6 @@
       try {
         const activeStoreKey = (sbConfig.storeKey || DEFAULT_STORE_KEY).trim();
 
-        // Cek ringan apakah ada perubahan timestamp pada baris aktif sebelum mengunduh payload besar
         if (!showFeedback && lastCloudUpdatedAt && storePayload.products.length > 0) {
           const { data: metaRow } = await client
             .from('kasir_cloud_state')
@@ -3612,7 +3806,6 @@
           resolvedRow = data;
         }
 
-        // Jika store_key spesifik belum ada atau produknya kosong, cari baris mana pun di kasir_cloud_state yang berisi produk
         const primaryProducts = resolvedRow ? extractProductsFromPayload(resolvedRow.payload ?? resolvedRow) : [];
         if (!resolvedRow || primaryProducts.length === 0) {
           const { data: allRows, error: listErr } = await client
@@ -3635,7 +3828,6 @@
           }
         }
 
-        // Fallback jika produk disimpan di tabel terpisah 'products' atau 'items'
         let fallbackTableProducts = [];
         if (!resolvedRow || extractProductsFromPayload(resolvedRow.payload ?? resolvedRow).length === 0) {
           for (const tbl of ['products', 'items', 'produk']) {
@@ -3892,20 +4084,8 @@
           incomingOrders: updatedIncomingOrders
         };
 
-        const { data: savedRow, error: writeErr } = await client
-          .from('kasir_cloud_state')
-          .upsert({
-            store_key: targetStoreKey,
-            payload: updatedPayload,
-            updated_at: nowIso
-          }, { onConflict: 'store_key' })
-          .select('store_key')
-          .maybeSingle();
-
-        if (writeErr) throw writeErr;
-        if (!savedRow) {
-          throw new Error('Supabase menolak penyimpanan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
-        }
+        await writeCloudPayloadSafely(client, targetStoreKey, updatedPayload, nowIso);
+        lastCloudUpdatedAt = nowIso;
 
         storePayload = { ...storePayload, ...updatedPayload };
         const nameInputEl = document.getElementById('custNameInput');
@@ -3984,15 +4164,23 @@
         safeCall('ensureAudioContext', ensureAudioContext);
       }, { once: true });
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          safeCall('applyStoreHoursState', applyStoreHoursState);
+          safeCall('pollStoreDataOnVisible', () => {
+            loadStoreDataFromSupabase(false);
+          });
+        }
+      });
+
       setInterval(() => {
         if (document.hidden) return;
         safeCall('applyStoreHoursState', applyStoreHoursState);
         safeCall('pollStoreData', () => {
           loadStoreDataFromSupabase(false);
         });
-      }, 15000);
+      }, 6000);
     });
   </script>
 </body>
 </html>
-```

@@ -199,7 +199,7 @@
         <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
-        Pengaturan Jam Buka/Tutup Store, Hapus Riwayat Order, Supabase, QRIS Dinamis, WhatsApp & Lokasi Store hanya dapat diubah oleh Admin vaping.banjarmasin.
+        Pengaturan Supabase Global, Jam Buka/Tutup Store, QRIS Dinamis, WhatsApp & Lokasi Store hanya dapat diubah oleh Admin vaping.banjarmasin.
       </p>
       <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Masukkan PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
@@ -216,17 +216,68 @@
     <div class="app-card w-full max-w-lg p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <div>
-          <h2 class="text-sm font-black">⚙️ Pengaturan vaping.banjarmasin & QRIS Dinamis</h2>
-          <p class="text-[11px] text-emerald-700 font-bold m-0">☁️ Tersimpan ke Cloud — setting sekali berlaku untuk semua perangkat</p>
+          <h2 class="text-sm font-black">⚙️ Pengaturan vaping.banjarmasin & Sinkronisasi Global</h2>
+          <p class="text-[11px] text-emerald-700 font-bold m-0">☁️ Sekali setting di sini, otomatis aktif untuk semua pelanggan!</p>
         </div>
         <button type="button" onclick="closeConfigDrawer()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
 
       <div class="space-y-2.5">
+        <!-- KONEKSI DATABASE SUPABASE & LINK SINKRON MULTI-PERANGKAT (DI ATAS AGAR MUDAH) -->
+        <div class="app-elevated p-3 space-y-2 border-2 border-[var(--border-strong)]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-accent">1. Koneksi Supabase Global (Sekali Set untuk Semua HP)</div>
+            <button type="button" onclick="clearSupabaseConnectionSettings()" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-700 text-[10px] font-black cursor-pointer">
+              🧹 Reset URL
+            </button>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Supabase Project URL *</label>
+            <input id="cfgSbUrl" type="url" value="" oninput="updateShareSyncLinkPreview()" autocomplete="off" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
+            <input id="cfgSbKey" type="password" value="" oninput="updateShareSyncLinkPreview()" autocomplete="new-password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Store Key / ID Vape Store</label>
+              <input id="cfgStoreKey" type="text" value="vaping-banjarmasin-01" oninput="updateShareSyncLinkPreview()" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
+              <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+          </div>
+
+          <!-- TAUTAN SINKRONISASI OTOMATIS KE SEMUA PELANGGAN -->
+          <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-emerald-500/40 space-y-2 mt-1">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-[11px] font-black text-emerald-700">🌐 Distribusi ke Semua Pelanggan (Tanpa Setting Ulang)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              <button type="button" onclick="copySyncStoreShareLink()" class="px-2.5 py-2 rounded-xl btn-accent text-[11px] font-black cursor-pointer flex items-center justify-center gap-1">
+                <span>🔗</span><span>Salin Link Pelanggan</span>
+              </button>
+              <button type="button" onclick="copySyncedHtmlCodeToClipboard()" class="px-2.5 py-2 rounded-xl bg-violet-600 text-white text-[11px] font-black cursor-pointer flex items-center justify-center gap-1">
+                <span>⚡</span><span>Salin Kode GitHub</span>
+              </button>
+              <button type="button" onclick="downloadSyncedHtmlFile()" class="px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-black cursor-pointer flex items-center justify-center gap-1">
+                <span>⬇️</span><span>Unduh order.html</span>
+              </button>
+            </div>
+            <input id="cfgShareSyncLinkInput" type="text" readonly placeholder="Isi URL & Key Supabase untuk membuat link siap pakai semua pelanggan..." class="w-full app-input px-2.5 py-1.5 text-[10px] font-mono-code text-[var(--text-secondary)]" />
+            <div class="text-[10px] text-[var(--text-secondary)] leading-relaxed space-y-1">
+              <p class="m-0"><b>• Cara 1 (Paling Cepat via Bio IG / WA):</b> Klik <b>🔗 Salin Link Pelanggan</b> lalu pasang di bio Instagram <code>@vaping.banjarmasin</code> atau kirim ke grup WA. Semua pelanggan yang klik link tersebut langsung otomatis terhubung & sinkron real-time!</p>
+              <p class="m-0"><b>• Cara 2 (Permanen di GitHub Pages):</b> Klik <b>⚡ Salin Kode GitHub</b> (atau <b>⬇️ Unduh order.html</b>), lalu timpa file <code>order.html</code> di GitHub Anda agar alamat utama pun otomatis terhubung ke semua HP tanpa parameter.</p>
+            </div>
+          </div>
+        </div>
+
         <!-- JAM BUKA & TUTUP VAPE STORE -->
         <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
           <div class="flex items-center justify-between gap-2">
-            <div class="font-black text-accent">⏰ Jam Buka & Tutup Vape Store</div>
+            <div class="font-black text-accent">2. Jam Buka & Tutup Vape Store</div>
             <span id="adminLiveHoursPreview" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700">-</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -256,7 +307,7 @@
         <!-- HAPUS BEKAS TRANSAKSI & BERSIHKAN CACHE LAMA -->
         <div class="app-elevated p-3 space-y-2 border border-rose-500/30">
           <div class="flex items-center justify-between gap-2">
-            <div class="font-black text-rose-600">🗑️ Kelola & Hapus Bekas Order</div>
+            <div class="font-black text-rose-600">3. Kelola & Hapus Bekas Order</div>
             <span id="adminTxCountBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-black bg-rose-500/15 text-rose-700">0 Order</span>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -275,58 +326,8 @@
           </div>
         </div>
 
-        <!-- KONEKSI DATABASE SUPABASE & LINK SINKRON MULTI-PERANGKAT -->
-        <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-black text-accent">1. Koneksi Database Supabase (Semua Perangkat)</div>
-            <button type="button" onclick="clearSupabaseConnectionSettings()" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-700 text-[10px] font-black cursor-pointer">
-              🧹 Kosongkan URL
-            </button>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Supabase Project URL *</label>
-            <input id="cfgSbUrl" type="url" value="" oninput="updateShareSyncLinkPreview()" autocomplete="off" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
-            <input id="cfgSbKey" type="password" value="" oninput="updateShareSyncLinkPreview()" autocomplete="new-password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold mb-1">Store Key / ID Vape Store</label>
-              <input id="cfgStoreKey" type="text" value="vaping-banjarmasin-01" oninput="updateShareSyncLinkPreview()" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
-              <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
-            </div>
-          </div>
-
-          <!-- TAUTAN SINKRONISASI OTOMATIS KE PERANGKAT LAIN -->
-          <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] space-y-2 mt-1">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-black text-emerald-700">🔗 Sinkronisasi ke Semua Perangkat (GitHub Pages)</span>
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button type="button" onclick="copySyncStoreShareLink()" class="px-2.5 py-1 rounded-lg btn-accent text-[10px] font-black cursor-pointer">
-                  📋 Salin Link
-                </button>
-                <button type="button" onclick="copySyncedHtmlCodeToClipboard()" class="px-2.5 py-1 rounded-lg bg-violet-600 text-white text-[10px] font-black cursor-pointer">
-                  ⚡ Salin Kode order.html
-                </button>
-                <button type="button" onclick="downloadSyncedHtmlFile()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black cursor-pointer">
-                  ⬇️ Unduh order.html
-                </button>
-              </div>
-            </div>
-            <input id="cfgShareSyncLinkInput" type="text" readonly placeholder="Isi URL & Key Supabase untuk membuat link sinkron otomatis..." class="w-full app-input px-2.5 py-1.5 text-[10px] font-mono-code text-[var(--text-secondary)]" />
-            <p class="text-[10px] text-[var(--text-secondary)] m-0 leading-snug">
-              <b>Cara agar GitHub Pages (`order.html`) langsung jalan di semua HP:</b> Klik <b>⚡ Salin Kode order.html</b> (atau <b>⬇️ Unduh order.html</b>), lalu tempel/replace isi file <code>order.html</code> di repositori GitHub <code>udiereleks-cmd/vaping.bjm</code>. Setelah itu semua perangkat yang membuka <code>order.html</code> akan otomatis terhubung ke Supabase!
-            </p>
-          </div>
-        </div>
-
         <div class="app-elevated p-3 space-y-2">
-          <div class="font-black text-accent">2. Lokasi GPS Store & Kontak WhatsApp</div>
+          <div class="font-black text-accent">4. Lokasi GPS Store & Kontak WhatsApp</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="block font-bold mb-1">Nama Vape Store</label>
@@ -356,7 +357,7 @@
 
         <!-- PENGATURAN QRIS DINAMIS -->
         <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
-          <div class="font-black text-accent">3. Pengaturan Pembayaran QRIS Dinamis</div>
+          <div class="font-black text-accent">5. Pengaturan Pembayaran QRIS Dinamis</div>
           <div>
             <label class="block font-bold mb-1">Nama Merchant QRIS</label>
             <input id="cfgQrisName" type="text" placeholder="VAPING BANJARMASIN" class="w-full app-input px-3 py-2 font-bold" />
@@ -378,7 +379,7 @@
         </div>
 
         <div class="app-elevated p-3 space-y-2">
-          <div class="font-black text-accent">3b. Fitur Poin Member Vaper (ON / OFF)</div>
+          <div class="font-black text-accent">5b. Fitur Poin Member Vaper (ON / OFF)</div>
           <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
             <div class="min-w-0">
               <div class="font-extrabold">Status Sistem Poin Loyalty</div>
@@ -392,7 +393,7 @@
         </div>
 
         <div class="app-elevated p-3 space-y-2.5">
-          <div class="font-black text-accent">4. Logo Store & Background Halaman</div>
+          <div class="font-black text-accent">6. Logo Store & Background Halaman</div>
           <div>
             <label class="block font-bold mb-1">Unggah Logo vaping.banjarmasin</label>
             <div class="flex items-center gap-2.5">
@@ -841,7 +842,7 @@
     const DEFAULT_ADMIN_PIN = '1234';
     const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir vaping.banjarmasin nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
 
-    // Nilai berikut otomatis terisi saat Anda klik "Salin Kode order.html" atau "Unduh order.html"
+    // Nilai berikut otomatis terisi saat Anda klik "Salin Kode GitHub" atau "Unduh order.html"
     const HARDCODED_SUPABASE_URL = '';
     const HARDCODED_SUPABASE_ANON_KEY = '';
     const HARDCODED_STORE_KEY = 'vaping-banjarmasin-01';
@@ -962,7 +963,7 @@
       if (!docHtml) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(docHtml).then(() => {
-          showToast('⚡ Kode order.html Disalin!', 'Buka file order.html di GitHub Anda, pilih semua (Ctrl+A), lalu tempel (Ctrl+V) dan Commit agar semua HP langsung sinkron!');
+          showToast('⚡ Kode GitHub Disalin!', 'Buka file order.html di GitHub Anda, pilih semua (Ctrl+A), lalu tempel (Ctrl+V) dan Commit agar semua HP langsung sinkron!');
         }).catch(() => {
           fallbackCopyText(docHtml);
         });
@@ -985,7 +986,7 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(dlUrl);
 
-      showToast('⬇️ File order.html Tersinkron Diunduh', 'Upload/timpa file order.html ini ke repositori GitHub udiereleks-cmd/vaping.bjm agar semua perangkat langsung terhubung!');
+      showToast('⬇️ File order.html Tersinkron Diunduh', 'Upload/timpa file order.html ini ke repositori GitHub agar semua perangkat langsung terhubung!');
     }
 
     const BG_PRESETS = {
@@ -1131,14 +1132,69 @@
     }
 
     // =========================================================================
-    // GENERATOR TAUTAN SINKRONISASI ANTAR PERANGKAT (SHARE LINK)
+    // ENCODE & DECODE KONFIGURASI RINGKAS KE HASH URL (#cfg=...) UNTUK SEMUA HP
     // =========================================================================
+    function encodeSyncConfigHash(u, k, s) {
+      try {
+        const cleanU = String(u || '').trim().replace(/\/+$/, '');
+        const cleanK = String(k || '').trim();
+        const cleanS = String(s || DEFAULT_STORE_KEY).trim() || DEFAULT_STORE_KEY;
+        if (!cleanU || !cleanK) return '';
+        const jsonStr = JSON.stringify({ u: cleanU, k: cleanK, s: cleanS });
+        const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+        return b64;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function decodeSyncConfigHash(hashToken) {
+      try {
+        let token = String(hashToken || '').trim();
+        if (!token) return null;
+        token = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (token.length % 4 !== 0) token += '=';
+        const jsonStr = decodeURIComponent(escape(atob(token)));
+        const parsed = JSON.parse(jsonStr);
+        if (parsed && typeof parsed === 'object' && parsed.u && parsed.k) {
+          return {
+            url: String(parsed.u).trim().replace(/\/+$/, ''),
+            anonKey: String(parsed.k).trim(),
+            storeKey: String(parsed.s || DEFAULT_STORE_KEY).trim() || DEFAULT_STORE_KEY
+          };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function extractSyncParamsFromLocation() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const rawHash = (window.location.hash || '').replace(/^#/, '');
+      const hashParams = new URLSearchParams(rawHash.includes('=') ? rawHash : '');
+
+      const packedToken = searchParams.get('cfg') || hashParams.get('cfg') || '';
+      const unpacked = packedToken ? decodeSyncConfigHash(packedToken) : null;
+
+      const u = (unpacked?.url || searchParams.get('sb_url') || hashParams.get('sb_url') || '').trim().replace(/\/+$/, '');
+      const k = (unpacked?.anonKey || searchParams.get('sb_key') || hashParams.get('sb_key') || '').trim();
+      const s = (unpacked?.storeKey || searchParams.get('store') || hashParams.get('store') || '').trim();
+
+      return { u, k, s };
+    }
+
     function buildSyncShareUrl(customUrl, customKey, customStoreKey) {
       const u = String(customUrl ?? sbConfig.url ?? '').trim().replace(/\/+$/, '');
       const k = String(customKey ?? sbConfig.anonKey ?? '').trim();
       const s = String(customStoreKey ?? sbConfig.storeKey ?? DEFAULT_STORE_KEY).trim() || DEFAULT_STORE_KEY;
       const baseHref = window.location.href.split('?')[0].split('#')[0];
       if (!u || !k) return '';
+      const token = encodeSyncConfigHash(u, k, s);
+      if (token) {
+        return `${baseHref}#cfg=${token}`;
+      }
       const qp = new URLSearchParams();
       qp.set('sb_url', u);
       qp.set('sb_key', k);
@@ -1164,7 +1220,7 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(linkVal).then(() => {
-          showToast('🔗 Link Sinkron Disalin', 'Buka link ini di HP/perangkat lain agar langsung terhubung & tersinkron ke Cloud.');
+          showToast('🔗 Link Pelanggan Disalin!', 'Tempel link ini di Bio IG / WhatsApp. Setiap pelanggan yang buka link langsung tersambung otomatis!');
         }).catch(() => {
           fallbackCopyText(linkVal);
         });
@@ -2701,6 +2757,8 @@
       purgeLegacyGroceryStorage();
 
       const params = new URLSearchParams(window.location.search);
+      const extractedSync = extractSyncParamsFromLocation();
+
       let saved = {};
       try {
         saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || localStorage.getItem(PREV_LOCAL_CFG_KEY) || '{}');
@@ -2708,11 +2766,11 @@
 
       const embeddedCfg = (EMBEDDED_SYNC_SETTINGS && typeof EMBEDDED_SYNC_SETTINGS === 'object') ? EMBEDDED_SYNC_SETTINGS : {};
 
-      const rawStoreKey = (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim();
+      const rawStoreKey = (extractedSync.s || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim();
       const safeStoreKey = isLegacyStoreKey(rawStoreKey) ? DEFAULT_STORE_KEY : rawStoreKey;
 
-      let candidateUrl = (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, '');
-      let candidateKey = (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim();
+      let candidateUrl = (extractedSync.u || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+      let candidateKey = (extractedSync.k || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim();
       if (isLegacySupabaseUrl(candidateUrl)) {
         candidateUrl = '';
         candidateKey = '';
@@ -2809,6 +2867,16 @@
 
       saveLocalConfigSafe(sbConfig);
       try { localStorage.removeItem(PREV_LOCAL_CFG_KEY); } catch (_) {}
+
+      // Sematkan otomatis konfigurasi ke URL hash agar jika pelanggan membagikan alamat browser, langsung sinkron
+      if (sbConfig.url && sbConfig.anonKey && window.history && window.history.replaceState) {
+        const autoToken = encodeSyncConfigHash(sbConfig.url, sbConfig.anonKey, sbConfig.storeKey);
+        if (autoToken && !window.location.hash.includes('cfg=')) {
+          try {
+            window.history.replaceState(null, '', `#cfg=${autoToken}`);
+          } catch (_) {}
+        }
+      }
 
       applyStoreBranding();
       applyThemeAppearance();
@@ -3101,6 +3169,16 @@
       storePayload.settings = settingsToSync;
       saveLocalConfigSafe(sbConfig);
       updateShareSyncLinkPreview();
+
+      if (url && anonKey && window.history && window.history.replaceState) {
+        const autoToken = encodeSyncConfigHash(url, anonKey, storeKey);
+        if (autoToken) {
+          try {
+            window.history.replaceState(null, '', `#cfg=${autoToken}`);
+          } catch (_) {}
+        }
+      }
+
       supabaseClient = null;
       lastCloudUpdatedAt = '';
       lastCatalogSignature = '';
@@ -3114,7 +3192,7 @@
           applyPointsFeatureVisibility();
           applyStoreHoursState();
           updateDynamicQrisDisplay();
-          showToast('☁️ Pengaturan Tersimpan Global', 'Setting vaping.banjarmasin & QRIS Dinamis tersinkron ke semua perangkat!');
+          showToast('☁️ Pengaturan Tersimpan Global', 'Setting vaping.banjarmasin tersinkron ke Cloud! Gunakan "Salin Link Pelanggan" atau "Salin Kode GitHub" untuk semua HP.');
           await loadStoreDataFromSupabase(true);
         } else {
           closeConfigDrawer();
@@ -3638,7 +3716,7 @@
 
       if (!filtered.length) {
         const hintMsg = (!sbConfig.url || !sbConfig.anonKey)
-          ? 'URL Supabase belum diatur. Klik ikon 🔒 di kanan atas untuk menghubungkan database toko.'
+          ? 'Katalog menunggu sinkronisasi database store. Admin: klik ikon 🔒 di kanan atas untuk menghubungkan Supabase sekali saja.'
           : 'Belum ada liquid, pod, atau device di katalog vaping.banjarmasin.';
         grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">${hintMsg}</div>`;
         return;

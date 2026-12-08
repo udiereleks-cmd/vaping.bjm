@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -219,7 +220,7 @@
           <span>Katalog Order</span>
         </a>
 
-        <div id="sbConnectionBadge" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold flex items-center gap-1.5 dash-pill">
+        <div id="sbConnectionBadge" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold flex items-center gap-1.5 dash-pill" title="Status Koneksi Supabase Cloud">
           <span id="sbStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
           <span id="sbStatusLabel">Lokal</span>
         </div>
@@ -229,7 +230,7 @@
           <span>Auto</span>
         </label>
 
-        <button type="button" onclick="pullCloudData(true)" id="btnPullCloud" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient flex items-center gap-1 cursor-pointer" title="Ambil data terbaru dari Cloud vaping-banjarmasin-01">
+        <button type="button" onclick="pullCloudData(true)" id="btnPullCloud" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient flex items-center gap-1 cursor-pointer" title="Ambil data terbaru dari Cloud">
           <span id="pullIcon">🔄</span>
           <span class="hidden sm:inline">Pull</span>
         </button>
@@ -285,7 +286,7 @@
     <div id="unconfiguredBanner" class="hidden dash-card p-3 border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <span>☁️</span>
-        <span>Belum terhubung ke Supabase Cloud <b>vaping-banjarmasin-01</b>. Klik <b>Setelan</b> untuk mengatur URL & Anon Key, atau muat data contoh.</span>
+        <span>Belum terhubung ke Supabase Cloud <b id="bannerStoreKeyLabel">vaping-banjarmasin-01</b>. Klik <b>Setelan</b> untuk mengatur URL & Anon Key, atau muat data contoh.</span>
       </div>
       <div class="flex items-center gap-1.5">
         <button type="button" onclick="loadSampleDataset()" class="px-2.5 py-1 rounded-lg dash-pill font-extrabold cursor-pointer">🧪 Muat Data Contoh</button>
@@ -739,7 +740,7 @@
   <iframe id="standardPrintFrame" class="hidden w-0 h-0 border-0"></iframe>
 
   <script>
-    // Namespace khusus vaping.banjarmasin (bersih total dari bekas toko sembako lama)
+    // Namespace khusus vaping.banjarmasin
     const DASH_CONFIG_KEY = 'vaping_bjm_dashboard_cloud_cfg_v1';
     const MAIN_POS_STORAGE_KEY = 'vaping_bjm_kasir_pro_sb_v1';
     const ORDER_PAGE_CFG_KEY = 'vaping_bjm_order_admin_cfg_v1';
@@ -782,6 +783,49 @@
     let autoSyncIntervalId = null;
     let trendChartMinimized = false;
     let paymentChartMinimized = false;
+    let isPullingCloud = false;
+    let supabaseClientInstance = null;
+    let supabaseClientSignature = '';
+
+    // =========================================================================
+    // HELPER PENYIMPANAN LOCALSTORAGE AMAN (ANTI ERROR QUOTA / REFRESH HILANG)
+    // =========================================================================
+    function safeSaveConfig() {
+      try {
+        localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      } catch (e) {
+        console.warn('Gagal menyimpan config dashboard:', e);
+      }
+    }
+
+    function safeSaveStoreCache(dataObj) {
+      try {
+        localStorage.setItem(MAIN_POS_STORAGE_KEY, JSON.stringify(dataObj));
+      } catch (e) {
+        // Jika logo base64 terlalu besar untuk localStorage, simpan tanpa logo agar data transaksi tidak hilang saat refresh
+        try {
+          const slimCopy = {
+            ...dataObj,
+            settings: { ...(dataObj.settings || {}), appLogoDataUrl: '' }
+          };
+          localStorage.setItem(MAIN_POS_STORAGE_KEY, JSON.stringify(slimCopy));
+        } catch (err2) {
+          console.warn('Gagal menyimpan cache data store:', err2);
+        }
+      }
+    }
+
+    function getSupabaseClient() {
+      if (!cfg.sbUrl || !cfg.sbKey || !window.supabase) return null;
+      const sig = `${cfg.sbUrl}::${cfg.sbKey}`;
+      if (!supabaseClientInstance || supabaseClientSignature !== sig) {
+        supabaseClientInstance = window.supabase.createClient(cfg.sbUrl, cfg.sbKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+        supabaseClientSignature = sig;
+      }
+      return supabaseClientInstance;
+    }
 
     // =========================================================================
     // HELPER KLASIFIKASI PEMBAYARAN: UANG LACI (TUNAI) VS QRIS, TRANSFER & KASBON
@@ -832,7 +876,7 @@
       el.className = `dash-card px-3 py-2 text-[11px] font-extrabold border-l-4 ${isErr ? 'border-l-rose-500 text-rose-600' : 'border-l-emerald-500'} shadow-lg pointer-events-auto`;
       el.textContent = msg;
       stack.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3400);
     }
 
     function unwrapCloudPayload(rawPayload) {
@@ -849,8 +893,21 @@
       return obj;
     }
 
+    function hasMeaningfulStoreData(dataObj) {
+      if (!dataObj || typeof dataObj !== 'object') return false;
+      return (
+        (Array.isArray(dataObj.products) && dataObj.products.length > 0) ||
+        (Array.isArray(dataObj.transactions) && dataObj.transactions.length > 0) ||
+        (Array.isArray(dataObj.cashflow) && dataObj.cashflow.length > 0) ||
+        (Array.isArray(dataObj.onlineOrders) && dataObj.onlineOrders.length > 0) ||
+        (Array.isArray(dataObj.customers) && dataObj.customers.length > 0) ||
+        (Array.isArray(dataObj.supplierDebts) && dataObj.supplierDebts.length > 0) ||
+        (Array.isArray(dataObj.opnameLogs) && dataObj.opnameLogs.length > 0)
+      );
+    }
+
     // =========================================================================
-    // INISIALISASI CONFIG & PEMBERSIHAN JEJAK TOKO LAMA
+    // INISIALISASI CONFIG & PEMULIHAN DATA SAAT HALAMAN DI-REFRESH
     // =========================================================================
     function purgeLegacyStoreCache() {
       try {
@@ -869,29 +926,47 @@
     function initConfigAndData() {
       purgeLegacyStoreCache();
 
+      // 1. Muat konfigurasi yang terakhir disimpan pengguna agar TIDAK ter-reset saat refresh
       try {
-        const savedCfg = JSON.parse(localStorage.getItem(DASH_CONFIG_KEY) || '{}');
-        cfg = { ...cfg, ...savedCfg };
+        const savedCfgRaw = localStorage.getItem(DASH_CONFIG_KEY);
+        if (savedCfgRaw) {
+          const savedCfg = JSON.parse(savedCfgRaw);
+          if (savedCfg && typeof savedCfg === 'object') {
+            cfg = { ...cfg, ...savedCfg };
+          }
+        }
       } catch (_) {}
 
-      // Sinkronkan hanya dari namespace vaping.banjarmasin
+      // 2. Fallback dari halaman order jika belum terisi
       try {
         const orderPageCfg = JSON.parse(localStorage.getItem(ORDER_PAGE_CFG_KEY) || '{}');
         if (orderPageCfg.url && !cfg.sbUrl) cfg.sbUrl = orderPageCfg.url;
         if (orderPageCfg.anonKey && !cfg.sbKey) cfg.sbKey = orderPageCfg.anonKey;
-        if (orderPageCfg.storeKey) cfg.storeKey = sanitizeStoreKey(orderPageCfg.storeKey);
+        if (orderPageCfg.storeKey && (!cfg.storeKey || cfg.storeKey === DEFAULT_STORE_KEY)) {
+          cfg.storeKey = sanitizeStoreKey(orderPageCfg.storeKey);
+        }
         if (orderPageCfg.logoDataUrl) {
           storeData.settings.appLogoDataUrl = orderPageCfg.logoDataUrl;
         }
       } catch (_) {}
 
+      // 3. Muat cache data lokal terakhir agar langsung tampil seketika sebelum/saat refresh selesai
       try {
         const mainRaw = JSON.parse(localStorage.getItem(MAIN_POS_STORAGE_KEY) || 'null');
-        if (mainRaw) {
-          storeData = { ...storeData, ...mainRaw };
+        if (mainRaw && typeof mainRaw === 'object') {
+          storeData = {
+            ...createEmptyStoreState(),
+            ...mainRaw,
+            settings: {
+              ...createEmptyStoreState().settings,
+              ...(mainRaw.settings || {})
+            }
+          };
           if (mainRaw.supabase?.url && !cfg.sbUrl) cfg.sbUrl = mainRaw.supabase.url;
           if (mainRaw.supabase?.anonKey && !cfg.sbKey) cfg.sbKey = mainRaw.supabase.anonKey;
-          if (mainRaw.supabase?.storeKey) cfg.storeKey = sanitizeStoreKey(mainRaw.supabase.storeKey);
+          if (mainRaw.supabase?.storeKey && (!cfg.storeKey || cfg.storeKey === DEFAULT_STORE_KEY)) {
+            cfg.storeKey = sanitizeStoreKey(mainRaw.supabase.storeKey);
+          }
         }
       } catch (_) {}
 
@@ -899,6 +974,7 @@
       cfg.sbKey = (cfg.sbKey || DEFAULT_SUPABASE_ANON_KEY).trim();
       cfg.storeKey = sanitizeStoreKey(cfg.storeKey);
 
+      // 4. Parameter URL (jika dibuka lewat link dengan query string)
       const params = new URLSearchParams(window.location.search);
       if (params.get('sb_url')) cfg.sbUrl = params.get('sb_url').trim().replace(/\/+$/, '');
       if (params.get('sb_key')) cfg.sbKey = params.get('sb_key').trim();
@@ -907,17 +983,20 @@
       }
       if (params.get('store_name')) storeData.settings.storeName = params.get('store_name').trim();
 
-      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      safeSaveConfig();
 
       updateOrderCatalogLink();
       applyThemeAndHeader();
       updateConnectionBadge();
+      renderDashboard();
 
       if (cfg.sbUrl && cfg.sbKey) {
         document.getElementById('unconfiguredBanner')?.classList.add('hidden');
         pullCloudData(false);
         setupAutoSyncTimer();
       } else {
+        const bannerLbl = document.getElementById('bannerStoreKeyLabel');
+        if (bannerLbl) bannerLbl.textContent = cfg.storeKey || DEFAULT_STORE_KEY;
         document.getElementById('unconfiguredBanner')?.classList.remove('hidden');
       }
     }
@@ -961,14 +1040,14 @@
 
     function toggleThemeMode() {
       cfg.darkMode = !cfg.darkMode;
-      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      safeSaveConfig();
       applyThemeAndHeader();
       renderDashboard();
     }
 
     function applyBgThemePreset(theme) {
       cfg.bgTheme = theme;
-      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      safeSaveConfig();
       applyThemeAndHeader();
     }
 
@@ -993,12 +1072,24 @@
     }
 
     // =========================================================================
-    // SUPABASE CLOUD SYNC — KHUSUS & TERKUNCI PADA BARIS vaping-banjarmasin-01
-    // (TANPA FALLBACK KE BARIS TOKO LAIN + AUTO INISIALISASI BARIS BARU)
+    // SUPABASE CLOUD SYNC — AMAN DARI TIMPA DATA KOSONG SAAT REFRESH
     // =========================================================================
-    function updateConnectionBadge() {
+    function updateConnectionBadge(stateOverride = null) {
       const dot = document.getElementById('sbStatusDot');
       const lbl = document.getElementById('sbStatusLabel');
+      if (!dot || !lbl) return;
+
+      if (stateOverride === 'syncing') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping shrink-0';
+        lbl.textContent = 'Sync...';
+        return;
+      }
+      if (stateOverride === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0';
+        lbl.textContent = 'Offline / RLS';
+        return;
+      }
+
       if (cfg.sbUrl && cfg.sbKey) {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
         lbl.textContent = 'Cloud Live';
@@ -1009,9 +1100,10 @@
     }
 
     async function initializeDedicatedStoreRow(client, activeKey) {
+      // Gunakan ignoreDuplicates: true agar TIDAK PERNAH menimpa data yang sudah ada di Supabase!
       const freshPayload = createEmptyStoreState();
       const nowIso = new Date().toISOString();
-      const { data: insertedRow, error: upsertErr } = await client
+      const { error: insertErr } = await client
         .from('kasir_cloud_state')
         .upsert(
           {
@@ -1019,56 +1111,59 @@
             payload: freshPayload,
             updated_at: nowIso
           },
-          { onConflict: 'store_key' }
-        )
+          { onConflict: 'store_key', ignoreDuplicates: true }
+        );
+
+      if (insertErr) throw insertErr;
+
+      // Baca ulang baris yang ada di server setelah inisialisasi aman
+      const { data: verifiedRow, error: readErr } = await client
+        .from('kasir_cloud_state')
         .select('*')
+        .eq('store_key', activeKey)
         .maybeSingle();
 
-      if (upsertErr) throw upsertErr;
-      return insertedRow || { store_key: activeKey, payload: freshPayload };
+      if (readErr) throw readErr;
+      return verifiedRow || { store_key: activeKey, payload: freshPayload };
     }
 
     async function pullCloudData(showFeedback = false) {
+      if (isPullingCloud) return;
       if (!cfg.sbUrl || !cfg.sbKey || !window.supabase) {
         if (showFeedback) showToast('Atur Supabase URL & Anon Key terlebih dahulu', true);
         return;
       }
-      try {
-        const client = window.supabase.createClient(cfg.sbUrl, cfg.sbKey, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
 
+      isPullingCloud = true;
+      updateConnectionBadge('syncing');
+
+      try {
+        const client = getSupabaseClient();
         const activeKey = sanitizeStoreKey(cfg.storeKey);
         cfg.storeKey = activeKey;
 
-        // Ambil HANYA baris milik store_key aktif (vaping-banjarmasin-01), tanpa fallback ke baris toko lain
+        // Ambil data terbaru dari tabel kasir_cloud_state berdasarkan store_key
         let { data, error } = await client
           .from('kasir_cloud_state')
           .select('*')
           .eq('store_key', activeKey)
+          .order('updated_at', { ascending: false })
+          .limit(1)
           .maybeSingle();
 
         if (error) throw error;
 
-        // Jika baris vaping-banjarmasin-01 belum ada di Supabase, inisialisasi baris kosong khusus toko ini
-        if (!data || !data.payload) {
+        // Jika baris belum ada di Cloud, inisialisasi secara aman tanpa menimpa data yang sudah ada
+        if (!data) {
           data = await initializeDedicatedStoreRow(client, activeKey);
-          storeData = createEmptyStoreState();
-          localStorage.setItem(MAIN_POS_STORAGE_KEY, JSON.stringify(storeData));
-          applyThemeAndHeader();
-          renderDashboard();
-          if (showFeedback) {
-            showToast(`✨ Baris baru "${activeKey}" berhasil diinisialisasi di Cloud`);
-          }
-          return;
         }
 
-        const unwrapped = unwrapCloudPayload(data.payload);
+        const unwrapped = unwrapCloudPayload(data?.payload);
         const mergedOnline = Array.isArray(unwrapped.onlineOrders)
           ? unwrapped.onlineOrders
           : (Array.isArray(unwrapped.orders) ? unwrapped.orders : []);
 
-        storeData = {
+        const cloudStateCandidate = {
           ...createEmptyStoreState(),
           ...unwrapped,
           onlineOrders: mergedOnline,
@@ -1078,18 +1173,33 @@
           }
         };
 
-        localStorage.setItem(MAIN_POS_STORAGE_KEY, JSON.stringify(storeData));
+        // Jika cloud payload masih null/kosong total sementara cache lokal punya data, pertahankan cache lokal
+        if (!data?.payload && hasMeaningfulStoreData(storeData)) {
+          updateConnectionBadge();
+          renderDashboard();
+          if (showFeedback) showToast('⚠️ Cloud masih kosong, menampilkan cache lokal terakhir');
+          return;
+        }
+
+        storeData = cloudStateCandidate;
+        safeSaveStoreCache(storeData);
         applyThemeAndHeader();
+        updateConnectionBadge();
         renderDashboard();
+
         if (showFeedback) showToast(`✅ Data ${activeKey} berhasil ditarik dari Cloud`);
       } catch (err) {
-        if (showFeedback) showToast('Gagal sinkronisasi Cloud: ' + (err.message || 'Cek koneksi'), true);
+        updateConnectionBadge('error');
+        console.error('Supabase Pull Error:', err);
+        if (showFeedback) showToast('Gagal sinkronisasi Cloud: ' + (err.message || 'Cek URL / Key / RLS'), true);
+      } finally {
+        isPullingCloud = false;
       }
     }
 
     function handleAutoSyncToggle() {
       cfg.autoSync = Boolean(document.getElementById('autoSyncToggle')?.checked);
-      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      safeSaveConfig();
       setupAutoSyncTimer();
     }
 
@@ -1113,19 +1223,36 @@
     }
 
     function saveSupabaseModalConfig() {
-      cfg.sbUrl = document.getElementById('modalSbUrl').value.trim().replace(/\/+$/, '');
-      cfg.sbKey = document.getElementById('modalSbKey').value.trim();
-      cfg.storeKey = sanitizeStoreKey(document.getElementById('modalStoreKey').value);
-      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      const nextUrl = document.getElementById('modalSbUrl').value.trim().replace(/\/+$/, '');
+      const nextKey = document.getElementById('modalSbKey').value.trim();
+      const nextStore = sanitizeStoreKey(document.getElementById('modalStoreKey').value);
+
+      if (!nextUrl || !nextKey) {
+        showToast('URL dan Anon Key Supabase tidak boleh kosong', true);
+        return;
+      }
+
+      const isStoreChanged = nextStore !== cfg.storeKey || nextUrl !== cfg.sbUrl;
+      cfg.sbUrl = nextUrl;
+      cfg.sbKey = nextKey;
+      cfg.storeKey = nextStore;
+      safeSaveConfig();
+
+      // Jika berpindah store_key, bersihkan cache lama agar data store baru langsung dimuat bersih
+      if (isStoreChanged) {
+        storeData = createEmptyStoreState();
+        safeSaveStoreCache(storeData);
+      }
+
       closeSupabaseModal();
       updateOrderCatalogLink();
       updateConnectionBadge();
       applyThemeAndHeader();
-      if (cfg.sbUrl && cfg.sbKey) {
-        document.getElementById('unconfiguredBanner')?.classList.add('hidden');
-        pullCloudData(true);
-        setupAutoSyncTimer();
-      }
+      renderDashboard();
+
+      document.getElementById('unconfiguredBanner')?.classList.add('hidden');
+      pullCloudData(true);
+      setupAutoSyncTimer();
     }
 
     function loadSampleDataset() {
@@ -1164,6 +1291,7 @@
           { id: 'op1', date: isoNow, type: 'IN', productName: 'Oat Drips V1 60ml 3mg', qty: 12, unitCost: 120000, reason: 'Restock batch baru', stockAfter: 16 }
         ]
       };
+      safeSaveStoreCache(storeData);
       renderDashboard();
       showToast('🧪 Data contoh vaping.banjarmasin dimuat');
     }
@@ -1807,7 +1935,6 @@
 
     function executeRawBtPrintReport() {
       const text = buildFormattedReportText();
-      // Tambahkan ESC @ (Initialize) + teks laporan + 4 line feed agar kertas keluar rapi di printer Bluetooth
       const escPosPayload = `\x1B\x40${text}\n\n\n\n`;
       const base64Payload = encodeUtf8ToBase64(escPosPayload);
       const rawBtUri = `rawbt:base64,${base64Payload}`;
@@ -1940,10 +2067,15 @@
     }
 
     window.addEventListener('resize', () => renderCharts());
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cfg.sbUrl && cfg.sbKey) {
+        pullCloudData(false);
+      }
+    });
     window.onload = function () {
       initConfigAndData();
-      renderDashboard();
     };
   </script>
 </body>
 </html>
+```

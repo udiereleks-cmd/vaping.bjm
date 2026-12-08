@@ -821,6 +821,89 @@
 
   <script>
     // =========================================================================
+    // KONFIGURASI & STATE — PERMANEN SAAT DI-REFRESH & TERTANAM SAAT EKSPOR
+    // =========================================================================
+    const LEGACY_KEYS_TO_PURGE = [
+      'alhajj_order_admin_locked_cfg_v2',
+      'alhajj_my_online_orders_v1',
+      'alhajj_buyer_profile_v1',
+      'alhajj_store_cfg',
+      'alhajj_online_orders'
+    ];
+    const LEGACY_SUPABASE_URLS = [
+      'ziftspprwfexikmlkecu.supabase.co'
+    ];
+    const LEGACY_STORE_KEYS = ['alhajj-store-01', 'sembako', 'toko-sembako'];
+    const LOCAL_CFG_KEY = 'vaping_banjarmasin_order_cfg_v3';
+    const PREV_LOCAL_CFG_KEY = 'vaping_banjarmasin_order_cfg_v2';
+    const MY_ORDERS_KEY = 'vaping_banjarmasin_my_orders_v3';
+    const BUYER_PROFILE_KEY = 'vaping_banjarmasin_buyer_profile_v3';
+    const DEFAULT_STORE_KEY = 'vaping-banjarmasin-01';
+    const DEFAULT_ADMIN_PIN = '1234';
+    const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir vaping.banjarmasin nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
+
+    // Nilai berikut otomatis terisi saat Anda klik "Salin Kode order.html" atau "Unduh order.html"
+    const HARDCODED_SUPABASE_URL = '';
+    const HARDCODED_SUPABASE_ANON_KEY = '';
+    const HARDCODED_STORE_KEY = 'vaping-banjarmasin-01';
+    const EMBEDDED_SYNC_SETTINGS = null;
+
+    const DEFAULT_QRIS_TEMPLATE = '00020101021126570011ID.DANA.WWW011893600915300000000102090000000010303UMI51440014ID.CO.QRIS.WWW0215ID10200000000010303UMI5204541153033605802ID5918VAPING BANJARMASIN6011BANJARMASIN6105701116304';
+
+    let sbConfig = {
+      url: '',
+      anonKey: '',
+      storeKey: DEFAULT_STORE_KEY,
+      adminPin: DEFAULT_ADMIN_PIN,
+      storeName: 'vaping.banjarmasin',
+      storeTagline: 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
+      storeAddress: 'Banjarmasin, Kalimantan Selatan',
+      storeGpsUrl: '',
+      storeWaNumber: '',
+      storeNote: 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.',
+      openTime: '10:00',
+      closeTime: '23:00',
+      storeOpenMode: 'auto',
+      closedMessage: 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.',
+      qrisMerchant: 'VAPING BANJARMASIN',
+      qrisPayload: '',
+      qrisImageDataUrl: '',
+      logoDataUrl: '',
+      bgPreset: 'pastel-rose',
+      bgImageDataUrl: '',
+      pointsEnabled: true,
+      settingsUpdatedAt: ''
+    };
+
+    let storePayload = {
+      products: [],
+      onlineOrders: [],
+      orders: [],
+      customers: [],
+      settings: {
+        storeName: 'vaping.banjarmasin',
+        storeTagline: 'Katalog Liquid, Device, Pod & Pembayaran QRIS Dinamis',
+        storeAddress: 'Banjarmasin, Kalimantan Selatan',
+        storePhone: '',
+        storeNote: 'Khusus 18+! Ketuk foto liquid, device, atau cartridge di tab kiri untuk masuk ke keranjang order.',
+        storeGpsUrl: '',
+        openTime: '10:00',
+        closeTime: '23:00',
+        storeOpenMode: 'auto',
+        closedMessage: 'Maaf bro, vaping.banjarmasin sedang tutup. Silakan order kembali saat jam buka store.',
+        qrisImageDataUrl: '',
+        qrisPayload: '',
+        qrisMerchant: 'VAPING BANJARMASIN',
+        adminPin: DEFAULT_ADMIN_PIN,
+        appLogoDataUrl: '',
+        bgPreset: 'pastel-rose',
+        bgImageDataUrl: '',
+        pointsEnabled: true,
+        settingsUpdatedAt: ''
+      }
+    };
+
+    // =========================================================================
     // EKSPOR & SALIN KODE HTML DENGAN KREDENSIAL SUPABASE TERTANAM (GITHUB PAGES)
     // =========================================================================
     function buildSyncedHtmlDocument() {
@@ -905,7 +988,6 @@
 
       showToast('⬇️ File order.html Tersinkron Diunduh', 'Upload/timpa file order.html ini ke repositori GitHub udiereleks-cmd/vaping.bjm agar semua perangkat langsung terhubung!');
     }
-    };
 
     const BG_PRESETS = {
       'pastel-rose': {

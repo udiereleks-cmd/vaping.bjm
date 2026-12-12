@@ -978,6 +978,7 @@
     let lastCloudUpdatedAt = '';
     let isCloudSyncing = false;
     let isAdminModalOpen = false;
+    let activeCloudTable = 'pos_cloud_stores';
 
     function safeCall(fnName, fn) {
       try {
@@ -1434,45 +1435,154 @@
       showToast('🧹 URL Supabase Dikosongkan', 'URL dan Anon Key Supabase telah dikosongkan.');
     }
 
+    // =========================================================================
+    // BACA & SIMPAN STATE CLOUD OTOMATIS (POS_CLOUD_STORES + KASIR_CLOUD_STATE)
+    // =========================================================================
+    function extractRowPayloadAndProducts(row) {
+      if (!row || typeof row !== 'object') return { payload: {}, products: [] };
+      const rawObj = row.payload ?? row.data ?? row.state ?? row;
+      const unwrapped = unwrapCloudPayload(rawObj);
+      let products = extractProductsFromPayload(unwrapped);
+      if (products.length === 0 && Array.isArray(row.products) && row.products.length > 0) {
+        products = extractProductsFromPayload(row.products);
+      }
+      const mergedPayload = {
+        ...unwrapped,
+        ...(products.length > 0 ? { products } : {}),
+        ...(row.settings && typeof row.settings === 'object'
+          ? { settings: { ...(unwrapped.settings || {}), ...row.settings } }
+          : {}),
+        ...(Array.isArray(row.transactions) && !Array.isArray(unwrapped.transactions)
+          ? { transactions: row.transactions }
+          : {})
+      };
+      return { payload: mergedPayload, products };
+    }
+
+    async function fetchCloudStateRow(client, preferredStoreKey) {
+      const candidateTables = activeCloudTable === 'kasir_cloud_state'
+        ? ['kasir_cloud_state', 'pos_cloud_stores']
+        : ['pos_cloud_stores', 'kasir_cloud_state'];
+      const keyCols = ['store_key', 'store_id', 'id'];
+      let firstError = null;
+      let fallbackEmptyRow = null;
+
+      for (const tbl of candidateTables) {
+        for (const col of keyCols) {
+          const { data, error } = await client
+            .from(tbl)
+            .select('*')
+            .eq(col, preferredStoreKey)
+            .maybeSingle();
+
+          if (error) {
+            if (!firstError) firstError = error;
+            continue;
+          }
+          if (data) {
+            const { products } = extractRowPayloadAndProducts(data);
+            if (products.length > 0) {
+              activeCloudTable = tbl;
+              return { row: data, table: tbl, matchedCol: col, error: null };
+            }
+            if (!fallbackEmptyRow) {
+              fallbackEmptyRow = { row: data, table: tbl, matchedCol: col, error: null };
+            }
+          }
+        }
+
+        const { data: allRows, error: listErr } = await client
+          .from(tbl)
+          .select('*')
+          .order('updated_at', { ascending: false })
+          .limit(20);
+
+        if (!listErr && Array.isArray(allRows) && allRows.length > 0) {
+          const rowWithProducts = allRows.find(r => extractRowPayloadAndProducts(r).products.length > 0);
+          if (rowWithProducts) {
+            activeCloudTable = tbl;
+            const matchedCol = rowWithProducts.store_key ? 'store_key' : (rowWithProducts.store_id ? 'store_id' : 'id');
+            return { row: rowWithProducts, table: tbl, matchedCol, error: null };
+          }
+          if (!fallbackEmptyRow) {
+            const firstRow = allRows[0];
+            const matchedCol = firstRow.store_key ? 'store_key' : (firstRow.store_id ? 'store_id' : 'id');
+            fallbackEmptyRow = { row: firstRow, table: tbl, matchedCol, error: null };
+          }
+        }
+      }
+
+      if (fallbackEmptyRow) {
+        activeCloudTable = fallbackEmptyRow.table;
+        return fallbackEmptyRow;
+      }
+      return { row: null, table: activeCloudTable, matchedCol: 'store_key', error: firstError };
+    }
+
     async function writeCloudPayloadSafely(client, targetStoreKey, nextPayload, nowIso) {
-      const upsertRes = await client
-        .from('kasir_cloud_state')
-        .upsert({
-          store_key: targetStoreKey,
-          payload: nextPayload,
-          updated_at: nowIso
-        }, { onConflict: 'store_key' })
-        .select('store_key')
-        .maybeSingle();
+      const candidateTables = activeCloudTable === 'kasir_cloud_state'
+        ? ['kasir_cloud_state', 'pos_cloud_stores']
+        : ['pos_cloud_stores', 'kasir_cloud_state'];
+      let lastErr = null;
 
-      if (!upsertRes.error && upsertRes.data) return true;
+      for (const tbl of candidateTables) {
+        const recordBody = tbl === 'pos_cloud_stores'
+          ? {
+              store_key: targetStoreKey,
+              store_id: targetStoreKey,
+              store_name: nextPayload.settings?.storeName || sbConfig.storeName || 'vaping.banjarmasin',
+              payload: nextPayload,
+              data: nextPayload,
+              products: Array.isArray(nextPayload.products) ? nextPayload.products : [],
+              settings: nextPayload.settings || {},
+              updated_at: nowIso
+            }
+          : {
+              store_key: targetStoreKey,
+              payload: nextPayload,
+              updated_at: nowIso
+            };
 
-      const updRes = await client
-        .from('kasir_cloud_state')
-        .update({
-          payload: nextPayload,
-          updated_at: nowIso
-        })
-        .eq('store_key', targetStoreKey)
-        .select('store_key')
-        .maybeSingle();
+        for (const conflictCol of ['store_key', 'store_id', 'id']) {
+          const upsertRes = await client
+            .from(tbl)
+            .upsert(recordBody, { onConflict: conflictCol })
+            .select('*')
+            .maybeSingle();
+          if (!upsertRes.error && upsertRes.data) {
+            activeCloudTable = tbl;
+            return true;
+          }
+          if (upsertRes.error) lastErr = upsertRes.error;
+        }
 
-      if (!updRes.error && updRes.data) return true;
+        for (const filterCol of ['store_key', 'store_id', 'id']) {
+          const updRes = await client
+            .from(tbl)
+            .update(recordBody)
+            .eq(filterCol, targetStoreKey)
+            .select('*')
+            .maybeSingle();
+          if (!updRes.error && updRes.data) {
+            activeCloudTable = tbl;
+            return true;
+          }
+          if (updRes.error) lastErr = updRes.error;
+        }
 
-      const insRes = await client
-        .from('kasir_cloud_state')
-        .insert({
-          store_key: targetStoreKey,
-          payload: nextPayload,
-          updated_at: nowIso
-        })
-        .select('store_key')
-        .maybeSingle();
+        const insRes = await client
+          .from(tbl)
+          .insert(recordBody)
+          .select('*')
+          .maybeSingle();
+        if (!insRes.error && insRes.data) {
+          activeCloudTable = tbl;
+          return true;
+        }
+        if (insRes.error) lastErr = insRes.error;
+      }
 
-      if (!insRes.error && insRes.data) return true;
-
-      const errObj = upsertRes.error || updRes.error || insRes.error;
-      throw new Error(errObj?.message || 'Supabase menolak penyimpanan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
+      throw new Error(lastErr?.message || 'Supabase menolak penyimpanan (periksa kebijakan RLS INSERT/UPDATE pada tabel pos_cloud_stores / kasir_cloud_state).');
     }
 
     async function persistSettingsToSupabase(settingsPatch, showSuccessToast = false) {
@@ -1487,15 +1597,10 @@
       const targetStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
       sbConfig.storeKey = targetStoreKey;
 
-      const { data: latestRow, error: readErr } = await client
-        .from('kasir_cloud_state')
-        .select('*')
-        .eq('store_key', targetStoreKey)
-        .maybeSingle();
+      const { row: latestRow, error: readErr } = await fetchCloudStateRow(client, targetStoreKey);
+      if (readErr && !latestRow) throw readErr;
 
-      if (readErr) throw readErr;
-
-      const unwrapped = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
+      const unwrapped = latestRow ? extractRowPayloadAndProducts(latestRow).payload : {};
       const basePayload = (unwrapped && typeof unwrapped === 'object' && Object.keys(unwrapped).length > 0)
         ? unwrapped
         : { ...storePayload };
@@ -2180,11 +2285,14 @@
       if (!product || typeof product !== 'object') return '';
       const candidates = [
         product.imageDataUrl, product.photoDataUrl, product.photoUrl, product.imageUrl,
-        product.thumbnailUrl, product.photo, product.image, product.img, product.thumbnail,
-        product.thumb, product.pic, product.picture, product.avatar, product.url,
+        product.thumbnailUrl, product.photo, product.foto, product.gambar, product.image,
+        product.img, product.imgUrl, product.fotoUrl, product.foto_url, product.photo_url,
+        product.image_url, product.thumbnail, product.thumb, product.pic, product.picture,
+        product.avatar, product.url,
         Array.isArray(product.photos) ? product.photos[0] : '',
         Array.isArray(product.images) ? product.images[0] : '',
         product.photo && typeof product.photo === 'object' ? (product.photo.url || product.photo.dataUrl || product.photo.src) : '',
+        product.foto && typeof product.foto === 'object' ? (product.foto.url || product.foto.dataUrl || product.foto.src) : '',
         product.image && typeof product.image === 'object' ? (product.image.url || product.image.dataUrl || product.image.src) : ''
       ];
 
@@ -3765,7 +3873,7 @@
 
       const signature = JSON.stringify({
         len: products.length,
-        head: products.slice(0, 50).map(p => `${p.id}:${p.name}:${p.price}:${p.stock}`),
+        head: products.slice(0, 50).map(p => `${p.id}:${p.name}:${p.price}:${p.stock}:${Boolean(extractProductPhotoSrc(p))}`),
         q: query,
         cat: selectedCategory,
         open: isStoreOpen,
@@ -4052,7 +4160,7 @@
 
         if (!showFeedback && lastCloudUpdatedAt && storePayload.products.length > 0) {
           const { data: metaRow } = await client
-            .from('kasir_cloud_state')
+            .from(activeCloudTable)
             .select('updated_at')
             .eq('store_key', activeStoreKey)
             .maybeSingle();
@@ -4062,42 +4170,10 @@
           }
         }
 
-        let resolvedRow = null;
-        let primaryErr = null;
-
-        const { data, error } = await client
-          .from('kasir_cloud_state')
-          .select('*')
-          .eq('store_key', activeStoreKey)
-          .maybeSingle();
-
-        if (error) primaryErr = error;
-        else resolvedRow = data;
-
-        const primaryProducts = resolvedRow ? extractProductsFromPayload(resolvedRow.payload ?? resolvedRow) : [];
-        if (!resolvedRow || primaryProducts.length === 0) {
-          const { data: allRows, error: listErr } = await client
-            .from('kasir_cloud_state')
-            .select('*')
-            .order('updated_at', { ascending: false })
-            .limit(15);
-
-          if (!listErr && Array.isArray(allRows) && allRows.length > 0) {
-            const rowWithProducts = allRows.find(r => extractProductsFromPayload(r.payload ?? r).length > 0);
-            if (rowWithProducts) {
-              resolvedRow = rowWithProducts;
-              if (rowWithProducts.store_key) {
-                sbConfig.storeKey = rowWithProducts.store_key;
-                saveLocalConfigSafe(sbConfig);
-              }
-            } else if (!resolvedRow) {
-              resolvedRow = allRows[0];
-            }
-          }
-        }
+        const { row: resolvedRow, table: resolvedTable, error: primaryErr } = await fetchCloudStateRow(client, activeStoreKey);
 
         let fallbackTableProducts = [];
-        if (!resolvedRow || extractProductsFromPayload(resolvedRow.payload ?? resolvedRow).length === 0) {
+        if (!resolvedRow || extractRowPayloadAndProducts(resolvedRow).products.length === 0) {
           for (const tbl of ['products', 'items', 'produk']) {
             const { data: tblRows, error: tblErr } = await client.from(tbl).select('*').limit(300);
             if (!tblErr && Array.isArray(tblRows) && tblRows.length > 0) {
@@ -4108,14 +4184,21 @@
         }
 
         if (resolvedRow || fallbackTableProducts.length > 0) {
-          const effectiveStoreKey = (resolvedRow && resolvedRow.store_key) ? resolvedRow.store_key : activeStoreKey;
+          const effectiveStoreKey = (resolvedRow && (resolvedRow.store_key || resolvedRow.store_id))
+            ? (resolvedRow.store_key || resolvedRow.store_id)
+            : activeStoreKey;
+          if (effectiveStoreKey && effectiveStoreKey !== sbConfig.storeKey) {
+            sbConfig.storeKey = effectiveStoreKey;
+            saveLocalConfigSafe(sbConfig);
+          }
           if (resolvedRow && resolvedRow.updated_at) lastCloudUpdatedAt = resolvedRow.updated_at;
 
-          const normalizedPayload = resolvedRow ? unwrapCloudPayload(resolvedRow.payload ?? resolvedRow) : {};
+          const extracted = resolvedRow ? extractRowPayloadAndProducts(resolvedRow) : { payload: {}, products: [] };
+          const normalizedPayload = extracted.payload;
           const rawOrders = extractAllOrdersFromPayload(normalizedPayload);
           const incomingProducts = fallbackTableProducts.length > 0
             ? fallbackTableProducts
-            : extractProductsFromPayload(normalizedPayload);
+            : extracted.products;
           const rawCustomers = Array.isArray(normalizedPayload.customers)
             ? normalizedPayload.customers
             : (Array.isArray(normalizedPayload.members) ? normalizedPayload.members : (storePayload.customers || []));
@@ -4188,7 +4271,7 @@
           renderMyOrders();
           renderAdminTransactionsManager();
           syncMemberLookupByPhone();
-          setConnectionBadge(`Cloud: ${effectiveStoreKey} (${incomingProducts.length})`, 'ok');
+          setConnectionBadge(`Cloud [${resolvedTable}]: ${effectiveStoreKey} (${incomingProducts.length})`, 'ok');
 
           if (showFeedback) {
             if (incomingProducts.length > 0) {
@@ -4300,15 +4383,10 @@
         const targetStoreKey = isLegacyStoreKey(sbConfig.storeKey) ? DEFAULT_STORE_KEY : sbConfig.storeKey;
         sbConfig.storeKey = targetStoreKey;
 
-        const { data: latestRow, error: readErr } = await client
-          .from('kasir_cloud_state')
-          .select('*')
-          .eq('store_key', targetStoreKey)
-          .maybeSingle();
+        const { row: latestRow, error: readErr } = await fetchCloudStateRow(client, targetStoreKey);
+        if (readErr && !latestRow) throw readErr;
 
-        if (readErr) throw readErr;
-
-        const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
+        const unwrappedExisting = latestRow ? extractRowPayloadAndProducts(latestRow).payload : {};
         const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object')
           ? unwrappedExisting
           : storePayload;
@@ -4400,7 +4478,7 @@
       } catch (err) {
         console.error('Supabase order submit error:', err);
         const detail = [err?.message, err?.details, err?.hint].filter(Boolean).join(' — ');
-        showToast('❌ Order Gagal Terkirim', detail || 'Periksa izin RLS UPDATE/INSERT tabel kasir_cloud_state di Supabase.', true);
+        showToast('❌ Order Gagal Terkirim', detail || 'Periksa izin RLS UPDATE/INSERT tabel pos_cloud_stores di Supabase.', true);
       } finally {
         if (btn) btn.disabled = false;
         applyStoreHoursState();

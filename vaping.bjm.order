@@ -272,8 +272,8 @@
   <div id="toastBanner" style="position: fixed; top: 14px; right: 12px; z-index: 9999; max-width: min(360px, calc(100vw - 24px));" class="app-card p-3 border-2 border-[var(--border-strong)] shadow-xl hidden">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <div id="toastTitle" class="text-[11px] font-black text-emerald-600">✅ Info</div>
-        <div id="toastMessage" class="text-xs font-bold mt-0.5 leading-snug break-words">-</div>
+        <div id="toastTitle" class="text-[11px] font-black text-emerald-600">🚀 Pengaturan &amp; GitHub Tersimpan!</div>
+        <div id="toastMessage" class="text-xs font-bold mt-0.5 leading-snug break-words">Semua pengaturan WA Admin, Store, MP3 Promo &amp; Katalog berhasil di-push ke GitHub!</div>
       </div>
       <button type="button" onclick="hideToast()" class="text-xs font-extrabold text-[var(--text-muted)] px-1.5 py-0.5 cursor-pointer">✕</button>
     </div>
@@ -2522,7 +2522,7 @@
           </div>
           <div>
             <label class="block font-bold mb-1">GitHub Personal Access Token (PAT - Repo Scope) *</label>
-            <input id="cfgGhToken" type="password" autocomplete="new-password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx atau github_pat_xxxx" class="w-full app-input px-3 py-2 font-mono-code">
+            <input id="cfgGhToken" type="password" autocomplete="new-password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx atau github_pat_xxxx" class="w-full app-input px-3 py-2 font-mono-code" aria-autocomplete="list">
           </div>
           <div class="grid grid-cols-2 gap-2 pt-0.5">
             <div>
@@ -2869,11 +2869,11 @@
           </div></div>
 
           <div id="bestSellerDots" class="flex items-center justify-center gap-1.5 pt-0.5">
-          <button type="button" onclick="scrollBestSellerToIndex(0)" aria-label="Slide 1" class="h-1.5 w-5 rounded-full transition-all cursor-pointer bg-[var(--accent)]"></button>
+          <button type="button" onclick="scrollBestSellerToIndex(0)" aria-label="Slide 1" class="h-1.5 w-1.5 rounded-full transition-all cursor-pointer bg-slate-400/40"></button>
         
           <button type="button" onclick="scrollBestSellerToIndex(1)" aria-label="Slide 2" class="h-1.5 w-1.5 rounded-full transition-all cursor-pointer bg-slate-400/40"></button>
         
-          <button type="button" onclick="scrollBestSellerToIndex(2)" aria-label="Slide 3" class="h-1.5 w-1.5 rounded-full transition-all cursor-pointer bg-slate-400/40"></button>
+          <button type="button" onclick="scrollBestSellerToIndex(2)" aria-label="Slide 3" class="h-1.5 w-5 rounded-full transition-all cursor-pointer bg-[var(--accent)]"></button>
         
           <button type="button" onclick="scrollBestSellerToIndex(3)" aria-label="Slide 4" class="h-1.5 w-1.5 rounded-full transition-all cursor-pointer bg-slate-400/40"></button>
         
